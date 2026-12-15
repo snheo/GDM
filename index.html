@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  길동무 · 시작 파일
+  - 이 파일은 "뼈대"만 가지고 있고, 실제 화면은 js/ 폴더의 파일들이 그려요.
+  - 폰에서는 "홈 화면에 추가"로 설치해서 앱처럼 쓸 수 있어요. (manifest.webmanifest, sw.js)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B7A75">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="길동무">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>길동무</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+<div class="stage">
+  <!-- 왼쪽: 데스크톱에서만 보이는 설명 패널 (화면 목록 등) -->
+  <aside class="side" id="side"></aside>
+
+  <!-- 가운데: 데스크톱에서는 스마트폰 모양 프레임, 폰에서는 화면 전체 -->
+  <div class="app" id="app">
+    <div class="sb"><span id="clock" class="num"></span><span class="r" id="sbr"></span></div>
+    <main class="scr" id="screen"></main>
+    <nav class="tabbar" id="tabbar" aria-label="하단 메뉴"></nav>
+    <div class="sheet" id="sheet" hidden></div>
+  </div>
+</div>
+<noscript>이 앱은 JavaScript가 필요해요.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

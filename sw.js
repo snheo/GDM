@@ -1,0 +1,98 @@
+// 오프라인용 서비스 워커. 한 번 열어 두면 인터넷이 없어도 앱이 열리게 파일을 폰에 저장해 둬요.
+// 아래 VERSION 과 FILES 의 자리표시 글자는 배포폴더만들기.bat 이 배포용 sw.js 를 만들 때 진짜 값으로 바꿔요.
+// (내 PC 에서 http://localhost 로 쓸 때는 이 파일이 등록되지 않아요.)
+const VERSION = '20261215-213052';
+const CACHE = 'gdm-app-' + VERSION;
+const FONT_CACHE = 'gdm-fonts';
+const FILES = [
+  "./",
+  "./css/base.css",
+  "./css/components.css",
+  "./css/screens.css",
+  "./css/tokens.css",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./index.html",
+  "./js/components/header.js",
+  "./js/components/planSheet.js",
+  "./js/components/side.js",
+  "./js/components/tabbar.js",
+  "./js/config.js",
+  "./js/db.js",
+  "./js/icons.js",
+  "./js/lib/crypto.js",
+  "./js/lib/image.js",
+  "./js/lib/links.js",
+  "./js/lib/parse.js",
+  "./js/lib/plans.js",
+  "./js/lib/sortable.js",
+  "./js/lib/transfer.js",
+  "./js/lib/uistate.js",
+  "./js/lib/video.js",
+  "./js/main.js",
+  "./js/map/mapview.js",
+  "./js/map/simulation.js",
+  "./js/nav.js",
+  "./js/router.js",
+  "./js/screens/checklist.js",
+  "./js/screens/expense.js",
+  "./js/screens/home.js",
+  "./js/screens/index.js",
+  "./js/screens/journal.js",
+  "./js/screens/map.js",
+  "./js/screens/more.js",
+  "./js/screens/plan.js",
+  "./js/screens/stay.js",
+  "./js/screens/sync.js",
+  "./js/screens/timeline.js",
+  "./js/screens/transport.js",
+  "./js/screens/vault.js",
+  "./js/screens/weather.js",
+  "./js/screens/welcome.js",
+  "./js/seed.js",
+  "./js/store.js",
+  "./js/ui.js",
+  "./js/utils.js",
+  "./manifest.webmanifest"
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('gdm-app-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // 앱 파일: 저장된 것을 먼저 쓰고, 없으면 인터넷에서 받아요
+  if (url.origin === location.origin) {
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+        return res;
+      }).catch(() => (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))),
+    );
+    return;
+  }
+
+  // 글꼴: 저장된 것을 먼저 보여주고, 뒤에서 새로 받아 둬요
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(
+      caches.open(FONT_CACHE).then((c) => c.match(req).then((hit) => {
+        const net = fetch(req).then((res) => { c.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      })),
+    );
+  }
+});

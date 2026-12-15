@@ -1,0 +1,16 @@
+{
+  "name": "길동무",
+  "short_name": "길동무",
+  "description": "나의 여행 파트너 · 오프라인에서도 열리는 여행 앱",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B7A75",
+  "theme_color": "#0B7A75",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

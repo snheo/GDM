@@ -1,0 +1,27 @@
+/* 색·글꼴 "디자인 토큰". 색을 바꾸고 싶으면 이 파일만 고치면 돼요. */
+:root{
+  --stage:#DCE6E4; --bg:#EDF3F2; --surface:#FFFFFF; --surface2:#E6EEEC; --ink:#12262B; --ink2:#566B70; --line:#D3DFDD;
+  --brand:#0B7A75; --on-brand:#FFFFFF; --brand-soft:#D3EDE9; --hero1:#0B7A75; --hero2:#0F4F69;
+  --accent:#F0A12B; --accent-soft:#FCEBCB; --accent-ink:#6B4200;
+  --ok:#23864F; --ok-soft:#D8F0E2; --bad:#C24848; --bad-soft:#F8DEDE; --info:#2F6FDE;
+  --water:#BFDDEB; --land:#EEF3EC; --park:#CDE5C8; --road:#FFFFFF; --frame:#0F1C1F;
+  --f-body:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+  --f-disp:'Do Hyeon','Noto Sans KR','Malgun Gothic',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage:#091113; --bg:#0F1D20; --surface:#172A2E; --surface2:#203539; --ink:#E7F1F0; --ink2:#9BB3B3; --line:#2A4247;
+    --brand:#3FC6BB; --on-brand:#06211F; --brand-soft:#15393A; --hero1:#0F5C58; --hero2:#123E55;
+    --accent:#F5B54E; --accent-soft:#3A2D14; --accent-ink:#F7D79B;
+    --ok:#4CC083; --ok-soft:#163626; --bad:#EF7B7B; --bad-soft:#3A1E1F; --info:#86AEFF;
+    --water:#17323F; --land:#1B2D2F; --park:#1F3A2E; --road:#2A4044; --frame:#050A0B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --stage:#091113; --bg:#0F1D20; --surface:#172A2E; --surface2:#203539; --ink:#E7F1F0; --ink2:#9BB3B3; --line:#2A4247;
+  --brand:#3FC6BB; --on-brand:#06211F; --brand-soft:#15393A; --hero1:#0F5C58; --hero2:#123E55;
+  --accent:#F5B54E; --accent-soft:#3A2D14; --accent-ink:#F7D79B;
+  --ok:#4CC083; --ok-soft:#163626; --bad:#EF7B7B; --bad-soft:#3A1E1F; --info:#86AEFF;
+  --water:#17323F; --land:#1B2D2F; --park:#1F3A2E; --road:#2A4044; --frame:#050A0B; color-scheme:dark;
+}

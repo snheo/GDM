@@ -1,0 +1,73 @@
+/* 기본 틀: 바깥 무대, 스마트폰 프레임, 상단/하단 바, 공통 유틸리티 */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;background:var(--stage);color:var(--ink);font:14px/1.5 var(--f-body);
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+a{color:inherit;text-decoration:none}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:16px;height:16px}.ic.lg{width:26px;height:26px}.ic.fill{fill:currentColor;stroke:none}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}.small{font-size:12px}.tiny{font-size:11px}
+.mono{font-family:var(--f-mono)}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.row.sp{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* 바깥 무대: 왼쪽 설명 + 오른쪽 폰 */
+.stage{display:grid;grid-template-columns:minmax(0,340px) 400px;gap:56px;justify-content:center;align-items:start}
+.side{position:sticky;top:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.app{position:sticky;top:24px;width:100%;max-width:400px;height:min(860px,calc(100dvh - 48px));min-height:620px;
+  border:10px solid var(--frame);border-radius:46px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 24px 60px rgba(8,24,28,.28)}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font-size:12px;font-weight:700;flex:none}
+.sb .r{display:flex;gap:8px;align-items:center}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 24px;scrollbar-width:thin}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 4px 10px}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;color:var(--ink2);border-radius:10px}
+.tabbar button[aria-current="true"]{color:var(--brand);font-weight:700}
+
+/* 화면 위쪽 제목줄 */
+.hd{display:flex;align-items:center;gap:8px;padding:8px 0 10px;min-height:52px}
+.hd h2{margin:0;font:400 24px/1.15 var(--f-disp);letter-spacing:.01em;flex:1;min-width:0;text-wrap:balance}
+.hd .back{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.hd .act{padding:6px 11px;border-radius:999px;background:var(--brand);color:var(--on-brand);font-size:12px;font-weight:700;display:inline-flex;gap:4px;align-items:center}
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 -4px}
+.sec-t h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em}
+.sec-t span{font-size:12px;color:var(--ink2)}
+
+/* 설명 패널 */
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--hero1),var(--hero2));display:grid;place-items:center;color:#fff}
+.brand h1{margin:0;font:400 34px/1 var(--f-disp);letter-spacing:.02em}
+.brand small{display:block;color:var(--ink2);font-size:12px;margin-top:4px}
+.side h2{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.nav-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nav-list button{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);text-align:left;font-size:13px}
+.nav-list button[aria-current="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.rule-box{padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:12.5px;color:var(--ink2)}
+.rule-box ul{margin:6px 0 0;padding-left:18px}
+.side-btns{display:flex;gap:8px;flex-wrap:wrap}
+.side-btns button{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12px}
+
+/* 좁은 화면(모바일)에서는 설명 패널을 숨기고 앱이 화면을 채움 */
+@media (max-width:900px){
+  .stage{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .side{display:none}
+  .app{border-width:6px;border-radius:34px;height:calc(100dvh - 48px)}
+}
+
+/* ---------- 폰(좁은 화면): 프레임 없이 화면 전체를 앱처럼 ---------- */
+@media (max-width:600px){
+  body{padding:0}
+  .stage{display:block}
+  .app{max-width:none;width:100%;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;position:relative;top:0}
+  .sb{display:none}
+  .scr{padding-top:env(safe-area-inset-top,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}

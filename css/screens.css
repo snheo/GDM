@@ -1,0 +1,123 @@
+/* 화면별 스타일 (홈 / 일정 타임라인 / 지도 / 교통 / 보관함 / 기록 / 데이터 관리) */
+
+/* ---------- 홈 ---------- */
+.hero{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2));position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;border:22px solid rgba(255,255,255,.08)}
+.hero .eb{font-size:12px;opacity:.85;display:flex;gap:6px;align-items:center}
+.hero h2{margin:6px 0 2px;font:400 30px/1.1 var(--f-disp);letter-spacing:.01em}
+.hero .bar{background:rgba(255,255,255,.25);margin-top:12px}.hero .bar i{background:#fff}
+.now{display:flex;gap:12px;align-items:flex-start}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px 9px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px}
+.tiles .ibox{width:36px;height:36px}
+.nextrow{display:flex;gap:10px;align-items:center;padding:8px 0}
+
+/* ---------- 일정 타임라인 (등록 순서로 이어지는 카드 + 드래그앤드롭) ---------- */
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:46px 28px 1fr;gap:6px;align-items:stretch}
+.tl .t{font:600 12px/1.2 var(--f-mono);padding-top:14px;text-align:right;color:var(--ink2);min-height:1em}
+.tl .rail{position:relative;display:flex;justify-content:center}
+.tl .rail::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+.tl li:first-child .rail::before{top:18px}
+.tl li:last-child .rail::before{bottom:calc(100% - 20px)}
+.tl .dot{position:relative;z-index:1;margin-top:8px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);color:var(--ink2)}
+.tl .dot .ic{width:13px;height:13px}
+.tl .dot:hover{border-color:var(--brand)}
+.tl .done .dot{background:var(--ink2);border-color:var(--ink2);color:var(--surface)}
+.tl .now .dot{background:var(--accent);border-color:var(--accent);color:#2a1a00;box-shadow:0 0 0 5px var(--accent-soft)}
+.tl .plan .dot{border-color:var(--brand);color:var(--brand)}
+.tl .it{margin:4px 0;padding:10px 6px 10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;gap:6px;align-items:flex-start;cursor:pointer;min-width:0}
+.tl .itbody{flex:1;min-width:0}
+.tl .it b{display:block;font-size:14px;overflow-wrap:anywhere}
+.tl .it span:not(.tag):not(.nowbadge):not(.star){display:block;font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+.tl .done .it{opacity:.65}
+.tl .sel .it{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.tl .now .it{border-color:var(--accent)}
+.grip{flex:none;width:30px;height:34px;display:grid;place-items:center;color:var(--ink2);cursor:grab;touch-action:none;border-radius:8px;user-select:none}
+.grip:hover{background:var(--surface2)}
+.grip .ic{width:18px;height:18px}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tagrow:empty{display:none}
+.tag{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--surface2);color:var(--ink2)}
+.nowbadge{display:inline-block;background:var(--accent);color:#2a1a00!important;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px}
+/* 드래그 중: 원래 자리는 흐리게, 따라다니는 복사본은 떠 있는 느낌 */
+.tl li.sim-cur .it{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.tl li.sim-cur .dot{border-color:var(--brand)}
+.tl li.drag-gap{opacity:.35}
+.drag-ghost{list-style:none;box-shadow:0 12px 30px rgba(0,0,0,.28);border-radius:14px;opacity:.96;background:var(--bg);cursor:grabbing}
+.drag-ghost .rail::before{display:none}
+body.dragging,body.dragging *{cursor:grabbing!important}
+
+/* ---------- 지도 ---------- */
+.mapbox{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--land)}
+.mapbox svg{display:block;width:100%;height:auto}
+.maptools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.maptools button{width:38px;height:38px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.maptag{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:8px;background:var(--surface);font-size:11px;color:var(--ink2);border:1px solid var(--line)}
+.sim{display:flex;gap:10px;align-items:center}
+.sim input[type=range]{flex:1;accent-color:var(--brand)}
+.pulse{animation:pulse 1.8s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{opacity:.6;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:.3}}
+.mk{cursor:pointer}
+
+/* ---------- 교통 ---------- */
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ticket .top{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:700;gap:8px}
+.ticket .mid{padding:14px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.ticket .tm{font:600 24px/1 var(--f-mono)}
+.ticket .pl{font-size:12px;color:var(--ink2);margin-top:4px}
+.ticket .arrow{color:var(--ink2);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ticket .bot{border-top:2px dashed var(--line);padding:9px 14px;font-size:12px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.opt{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.opt.best{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+
+/* ---------- 예약 보관함 ---------- */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vitem{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.vthumb{height:92px;border-radius:10px;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden}
+.vthumb img{width:100%;height:100%;object-fit:cover}
+.vthumb .lockb{position:absolute;right:6px;top:6px;background:rgba(0,0,0,.45);border-radius:8px;padding:3px 5px;display:flex}
+.secret{font-family:var(--f-mono);letter-spacing:.12em}
+
+/* ---------- 여행 기록 ---------- */
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tile{aspect-ratio:1;border-radius:10px;display:flex;align-items:flex-end;padding:5px;color:#fff;font-size:10px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.5);background-size:cover;background-position:center;position:relative}
+.vid{border-radius:16px;overflow:hidden;position:relative;background:#0b1c1f}
+.vid canvas,.vid video{display:block;width:100%;height:auto}
+
+/* ---------- 날씨 ---------- */
+.wxhero{border-radius:20px;padding:16px;color:#fff}
+.wxhero .temp{font:400 64px/1 var(--f-disp);margin-top:6px}
+
+/* ---------- 데이터 관리 ---------- */
+.optrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.optrow:last-child{border-bottom:0}
+.optrow input[type=checkbox],.optrow input[type=radio]{width:18px;height:18px;accent-color:var(--brand);flex:none;margin:0}
+.step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--on-brand);font-size:12px;font-weight:700;flex:none}
+
+/* ---------- 예약 상태 표시 · 중요도 별 ---------- */
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--bad-soft);color:var(--bad);font-weight:700}
+.tag.warn{background:var(--accent-soft);color:var(--accent-ink)}
+.tag.info{background:var(--brand-soft);color:var(--brand)}
+.star{color:var(--accent);margin-right:4px;font-weight:700}
+.star.opt{opacity:.8}
+
+/* ---------- 날짜별 사진 · 기념 ---------- */
+.goal{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px 0}
+.goal .gbox{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none;margin-top:2px;color:transparent}
+.goal.done .gbox{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.goal .gtx{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.goal.done .gtx{color:var(--ink2)}
+.goal .glabel{display:flex;gap:5px;align-items:center;font-size:11.5px;font-weight:700;color:var(--brand);margin-bottom:2px}
+
+/* ---------- 온도 범위 막대 (날씨) ---------- */
+.rng{position:relative;height:10px;border-radius:99px;background:var(--surface2)}
+.rng i{position:absolute;top:0;bottom:0;border-radius:99px}
+.rng .wide{background:var(--brand-soft)}
+.rng .avg{background:var(--brand)}
+.rng .zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--ink2);opacity:.5}
+
+/* 긴 여행 이름도 보기 좋게 줄바꿈 */
+.hero h2{font-size:26px;text-wrap:balance}
