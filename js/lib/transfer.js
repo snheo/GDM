@@ -49,7 +49,7 @@ export async function exportEncrypted(opts, password) {
   for (const p of packs) {
     const env = await encryptJSON(p.payload, password);
     results.push({
-      name: `gildongmu_${p.label}_${stampStr}.${FILE_EXT}`,
+      name: `gildongmu_${p.label}_${stampStr}.${FILE_EXT}.json`, // 끝의 .json 덕분에 아이폰 파일 선택창에서도 활성화돼요
       blob: new Blob([JSON.stringify(env)], { type: 'application/json' }),
       skippedSensitive: p.payload.skipped.sensitive,
     });

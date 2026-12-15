@@ -62,7 +62,7 @@ export default {
         <div class="tiny muted" style="margin-top:6px">비밀번호는 파일과 다른 방법(말로, 다른 메신저 등)으로 알려주세요. 잊어버리면 열 수 없어요.</div></section>
 
       <section class="card"><div class="row" style="gap:8px"><span class="step">2</span><b>가져오기</b></div>
-        <div class="grid2" style="margin-top:10px"><div class="field"><label class="lbl" for="ifile">파일 (.gildongmu)</label><input class="inp" id="ifile" type="file" accept=".gildongmu,application/json"></div>
+        <div class="grid2" style="margin-top:10px"><div class="field"><label class="lbl" for="ifile">파일 (.gildongmu / .json)</label><input class="inp" id="ifile" type="file"></div>
           <div class="field"><label class="lbl" for="ipw">비밀번호</label><input class="inp" id="ipw" type="password" autocomplete="current-password"></div></div>
         <button class="btn line block" data-action="open-import" style="margin-top:10px">${ic('file', 'sm')}파일 열어 보기</button>
         <div id="imp-result">${importHTML()}</div></section>
