@@ -4,7 +4,10 @@
 export const ui = {
   day: 1,            // 일정/지도에서 보고 있는 날짜(Day 번호) — 시작할 때 오늘 기준으로 정해요 (main.js)
   tl: 'list',        // 일정 보기 방식: list | map
+  region: null,      // 일정 탭에서 고른 지역 번호 (없으면 날짜에 맞춰 정해요)
   sel: null,         // 선택한 일정 카드 id
+  layers: [],        // 지도에 겹쳐 보는 다른 날(Day 번호)
+  stayLayer: false,  // 지도에 숙소 레이어를 켰는지
   vf: '전체',        // 보관함 필터
   wc: '교토',        // 날씨 도시
   jdate: '',         // 기록 화면에서 보고 있는 날짜 — 시작할 때 정해요 (main.js)

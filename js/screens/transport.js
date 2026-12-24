@@ -53,7 +53,7 @@ export default {
       <div class="sec-t"><h3>비행기 · 기차 시간표</h3><span>${list.length}건 · 오프라인 저장</span></div>
       ${list.length ? list.map(ticket).join('') : '<div class="card flat small muted">아직 교통편이 없어요. 오른쪽 위 추가 버튼으로 적어 보세요.</div>'}
       <button class="btn block" data-go="map">${ic('map', 'sm')}지도에서 경로 보기</button>
-      <div class="tiny muted">공항·역 이동 방법(경로 추천)은 이후 단계에서 연결해요. 지금은 일정 카드의 길 안내 버튼(구글맵·네이버지도)을 써요.</div></div>`;
+      <div class="tiny muted">공항·역 이동 방법(경로 추천)은 이후 단계에서 연결해요. 지금은 일정 카드의 길찾기 버튼(구글맵)을 써요.</div></div>`;
   },
 
   actions: { add() { openForm(null); }, edit(el) { openForm(el.dataset.id); } },

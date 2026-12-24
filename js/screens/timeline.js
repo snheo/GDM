@@ -1,4 +1,5 @@
 // 일정 타임라인
+// - 날짜는 지역별로 묶어서 보여줘요 (제목줄의 지역 드롭다운 → 그 지역의 날짜).
 // - 카드 하나가 일정 하나예요. 위에서 아래로 "등록한 순서"대로 이어져요. (시간 순서가 아니에요)
 // - 시간은 선택이에요. 적으면 왼쪽에 보여줄 뿐, 순서를 정하지는 않아요.
 // - 카드 오른쪽 손잡이를 끌어서(드래그앤드롭) 순서를 바꿔요. 위/아래 버튼은 일정 수정 창에도 있어요.
@@ -10,7 +11,11 @@ import { ic } from '../icons.js';
 import { KIND_ICON, RES, tripPhase } from '../config.js';
 import { dayPlans, mapPoints, toggleDone, reorderDay, nowPlanId, statusOf } from '../lib/plans.js';
 import { makeSortable } from '../lib/sortable.js';
+import { keepChipPosition } from '../lib/chipbar.js';
+import { regionDays, pickRegion } from '../components/regionDays.js';
 import { mapSVG } from '../map/mapview.js';
+import { canUseGmaps, showMap } from '../map/gmap.js';
+import { mapKeyNote, openMapKey } from '../components/mapKey.js';
 import { createSimulator, simControls } from '../map/simulation.js';
 import { navButtons } from '../lib/links.js';
 import { header } from '../components/header.js';
@@ -30,14 +35,15 @@ export default {
     const trip = store.trip(), d = ui.day, info = trip.days.find((x) => x.n === d) || trip.days[0], list = dayPlans(info.n);
     const phase = tripPhase(trip);
     const nowId = phase.dayNo === info.n ? nowPlanId(info.n) : null;
-    const pts = mapPoints(info.n).map((p) => ({ id: p.id, name: p.name, x: p.x, y: p.y, done: p.done }));
+    const pts = mapPoints(info.n);
+    const google = canUseGmaps() && pts.every((p) => p.lat != null);
     const doneN = list.filter((p) => p.done).length;
     const selPlan = list.find((p) => p.id === ui.sel);
     const hasTemp = info.lo != null && info.hi != null;
+    const region = regionDays(trip, info.n, { chipsId: 'tl-days' });
 
-    return `${header('일정 타임라인', { back: null, right: `<button class="act" data-action="add">${ic('plus', 'sm')}추가</button>` })}<div class="stack">
-      <div class="chips" role="tablist" aria-label="날짜">${trip.days.map((x) =>
-        `<button class="chip num" data-action="day" data-n="${x.n}" aria-current="${x.n === info.n}">${md(x.date)}(${dow(x.date)})</button>`).join('')}</div>
+    return `${header('일정 타임라인', { back: null, right: `${region.select}<button class="act" data-action="add">${ic('plus', 'sm')}추가</button>` })}<div class="stack">
+      ${region.chips}
 
       <section class="card dayhead"><div class="row sp"><div class="grow"><div class="tiny muted">Day ${info.n} · ${esc(info.city)} · ${md(info.date)}(${dow(info.date)})</div><b style="font-size:17px">${esc(info.title)}</b>
           <div class="tiny muted" style="margin-top:2px">${list.length}곳 · ${doneN}곳 다녀옴</div></div>
@@ -50,7 +56,7 @@ export default {
 
       <div class="seg" role="group" aria-label="보기 방식"><button data-action="mode" data-v="list" aria-pressed="${ui.tl === 'list'}">목록</button><button data-action="mode" data-v="map" aria-pressed="${ui.tl === 'map'}">지도 연동</button></div>
       ${ui.tl === 'map' ? (pts.length > 1
-        ? `<div class="mapbox">${mapSVG(pts, { aspect: 1.35, sel: ui.sel, id: 'minimap', sim: true })}<span class="maptag">대략 위치 · 예시 지도</span></div>${simControls()}`
+        ? `${google ? '<div class="mapbox gmap wide" data-gmap></div>' : `<div class="mapbox">${mapSVG(pts, { aspect: 1.35, sel: ui.sel, id: 'minimap', sim: true })}<span class="maptag">대략 위치 · 예시 지도</span></div>`}${simControls()}${mapKeyNote()}`
         : `<div class="card flat small muted">지도에 표시할 장소가 2곳 이상 있어야 해요.</div>`) : ''}
 
       ${list.length ? `<div class="tiny muted" style="margin:0 2px -4px">${ic('route', 'sm')} 등록한 순서대로 이어져요 · 오른쪽 손잡이를 끌어서 순서를 바꿔요</div>
@@ -72,18 +78,24 @@ export default {
   },
 
   mount(el) {
+    keepChipPosition(el.querySelector('.chips'), `timeline-days-${ui.region ?? 'all'}`); // 날짜 바는 누른 자리에 그대로
     el.querySelector('li.sel')?.scrollIntoView({ block: 'nearest' });
     // 지도 연동 보기: 재생하면 지나가는 장소의 카드가 목록에서 같이 강조돼요
-    if (ui.tl === 'map' && el.querySelector('#route')) {
-      sim.init(el, mapPoints(ui.day), {
-        onStep(plan) {
-          el.querySelectorAll('#tl li.sim-cur').forEach((x) => x.classList.remove('sim-cur'));
-          const li = el.querySelector(`#tl li[data-id="${plan.id}"]`);
-          if (!li) return;
-          li.classList.add('sim-cur');
-          if (sim.playing) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        },
-      });
+    const slot = el.querySelector('[data-gmap]');
+    if (ui.tl === 'map' && (slot || el.querySelector('#route'))) {
+      const shown = mapPoints(ui.day);
+      const onStep = (plan) => {
+        el.querySelectorAll('#tl li.sim-cur').forEach((x) => x.classList.remove('sim-cur'));
+        const li = el.querySelector(`#tl li[data-id="${plan.id}"]`);
+        if (!li) return;
+        li.classList.add('sim-cur');
+        if (sim.playing) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      };
+      if (!slot) sim.init(el, shown, { onStep });
+      else {
+        showMap(slot, { view: `timeline-${ui.day}`, main: shown, sel: ui.sel, onPick: (id) => { ui.sel = id; nav.rerender(); } })
+          .then((surface) => { if (surface && slot.isConnected) sim.init(el, shown, { onStep, surface }); });
+      }
     }
     const tl = el.querySelector('#tl');
     if (!tl) return;
@@ -101,6 +113,10 @@ export default {
 
   unmount() { sim.stop(); },
 
+  changes: {
+    region(el) { if (pickRegion(Number(el.value))) sim.reset(); nav.rerender(); },
+  },
+
   actions: {
     day(el) { ui.day = Number(el.dataset.n); ui.sel = null; sim.reset(); nav.rerender(); },
     play() { sim.toggle(); },
@@ -109,6 +125,7 @@ export default {
     edit(el) { ui.sel = el.dataset.id; openPlanSheet({ id: el.dataset.id }); },
     async toggle(el) { await toggleDone(el.dataset.id); nav.rerender(); },
     'pick-marker'(el) { ui.sel = el.dataset.id; nav.rerender(); },
+    gkey() { openMapKey(); },
     // 오늘의 사진 / 기념 체크
     async goal(el) {
       const trip = store.trip(), day = trip.days.find((x) => x.n === ui.day), key = el.dataset.kind === 'photo' ? 'photoDone' : 'celebrateDone';

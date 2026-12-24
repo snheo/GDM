@@ -2,7 +2,7 @@
 import { store } from './store.js';
 import { start } from './router.js';
 import { initSheet } from './ui.js';
-import { initUiState } from './lib/uistate.js';
+import { initUiState, isOutdated } from './lib/uistate.js';
 import { nav } from './nav.js';
 import { getNow } from './config.js';
 
@@ -42,6 +42,14 @@ async function boot() {
   initUiState();
   start();
   registerOffline();
+
+  // 폰은 앱을 내려놓아도 화면이 남아 있다가 그대로 다시 열려요.
+  // 그 사이 날짜가 바뀌었거나 옮겨 간 지역에 도착할 시각이 지났으면 지금에 맞춰요.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !isOutdated() || !store.trip()) return;
+    initUiState();
+    nav.rerender();
+  });
 }
 
 boot();

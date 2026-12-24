@@ -17,6 +17,7 @@ button.card{text-align:left;width:100%}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chip{flex:none;padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;white-space:nowrap}
 .chip[aria-pressed="true"],.chip[aria-current="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:700}
+.chip small{margin-left:4px;font-size:10px;opacity:.7}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface2);border-radius:12px;padding:3px}
 .seg button{padding:7px 8px;border-radius:9px;font-size:13px;color:var(--ink2)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}

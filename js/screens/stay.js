@@ -2,6 +2,8 @@
 import { store } from '../store.js';
 import { ic } from '../icons.js';
 import { pinMap } from '../map/mapview.js';
+import { canUseGmaps, showMap } from '../map/gmap.js';
+import { mapKeyNote, openMapKey } from '../components/mapKey.js';
 import { navButtons } from '../lib/links.js';
 import { header } from '../components/header.js';
 import { sheet, toast, ui } from '../ui.js';
@@ -62,14 +64,20 @@ export default {
       <div class="grid2">
         <div class="card"><div class="tiny muted">체크인</div><div class="big num">${esc(ci.t)}</div><div class="tiny muted">${ci.d ? `${md(ci.d)}(${dow(ci.d)})` : ''}</div></div>
         <div class="card"><div class="tiny muted">체크아웃</div><div class="big num">${esc(co.t)}</div><div class="tiny muted">${co.d ? `${md(co.d)}(${dow(co.d)})` : ''}</div></div></div>
-      ${s.lat != null ? `<div class="mapbox">${pinMap(100, 100, '숙소 주변 지도 (예시)')}<span class="maptag">숙소 위치 · 예시 지도</span></div>` : ''}
+      ${s.lat == null ? '' : canUseGmaps() ? '<div class="mapbox gmap low" data-gmap></div>' : `<div class="mapbox">${pinMap(100, 100, '숙소 주변 지도 (예시)')}<span class="maptag">숙소 위치 · 예시 지도</span></div>${mapKeyNote()}`}
       <div class="row" style="gap:8px;flex-wrap:wrap">${navButtons(s.q || s.address)}</div>
       <section class="card"><dl class="kv">${rows.map(([k, v, c]) => `<dt>${k}</dt><dd ${k === '전화' || k === 'Wi-Fi' || k === '예약번호' ? 'class="mono"' : ''}>${esc(v)} ${c ? copyBtn(v) : ''}</dd>`).join('')}</dl>
         <button class="btn sm line" data-action="edit" style="margin-top:10px">${ic('pen', 'sm')}정보 수정</button></section>
       <button class="btn line block" data-go="vault">${ic('folder', 'sm')}예약 보관함 열기</button></div>`;
   },
 
+  mount(el) {
+    const slot = el.querySelector('[data-gmap]');
+    if (slot) showMap(slot, { view: `stay-${sel}`, stays: [store.byId('stays', sel)] });
+  },
+
   actions: {
+    gkey() { openMapKey(); },
     pick(el) { sel = el.dataset.id; nav.rerender(); },
     add() { openForm(null); },
     edit() { openForm(store.byId('stays', sel)); },

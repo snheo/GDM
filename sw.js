@@ -1,7 +1,7 @@
 // 오프라인용 서비스 워커. 한 번 열어 두면 인터넷이 없어도 앱이 열리게 파일을 폰에 저장해 둬요.
 // 아래 VERSION 과 FILES 의 자리표시 글자는 배포폴더만들기.bat 이 배포용 sw.js 를 만들 때 진짜 값으로 바꿔요.
 // (내 PC 에서 http://localhost 로 쓸 때는 이 파일이 등록되지 않아요.)
-const VERSION = '20261215-220456';
+const VERSION = '20261225-011734';
 const CACHE = 'gdm-app-' + VERSION;
 const FONT_CACHE = 'gdm-fonts';
 const FILES = [
@@ -15,22 +15,27 @@ const FILES = [
   "./icons/icon-512.png",
   "./index.html",
   "./js/components/header.js",
+  "./js/components/mapKey.js",
   "./js/components/planSheet.js",
+  "./js/components/regionDays.js",
   "./js/components/side.js",
   "./js/components/tabbar.js",
   "./js/config.js",
   "./js/db.js",
   "./js/icons.js",
+  "./js/lib/chipbar.js",
   "./js/lib/crypto.js",
   "./js/lib/image.js",
   "./js/lib/links.js",
   "./js/lib/parse.js",
   "./js/lib/plans.js",
+  "./js/lib/regions.js",
   "./js/lib/sortable.js",
   "./js/lib/transfer.js",
   "./js/lib/uistate.js",
   "./js/lib/video.js",
   "./js/main.js",
+  "./js/map/gmap.js",
   "./js/map/mapview.js",
   "./js/map/simulation.js",
   "./js/nav.js",
