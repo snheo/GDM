@@ -24,6 +24,8 @@ export function dayImage() { // 홈 카드의 작은 그림도 같은 규칙을 
   if (!dayNo) return 'cover';
   if (dayNo === 1) return 'departure';
   const title = trip.days.find((d) => d.n === dayNo)?.title || '';
+  // 영화 데이는 오전에는 워너 스튜디오, 낮 12시부터는 라라랜드 그림
+  if (title.includes('영화') && getNow().time < '12:00') return 'warner';
   const hit = BY_TITLE.find(([word]) => title.includes(word));
   if (hit) return hit[1];
   if (dayNo === trip.days.length) return 'cover';
