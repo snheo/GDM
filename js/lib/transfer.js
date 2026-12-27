@@ -88,7 +88,7 @@ export async function applyPackage(payload, { tables, fileIds, mode }) {
         if (t === 'settings' && r.key === 'seeded') continue;
         const mine = current.get(r[key]);
         if (!mine) { toPut.push(r); summary.added++; }
-        else if ((r.updatedAt || 0) > (mine.updatedAt || 0)) { toPut.push(r); summary.updated++; }
+        else if ((r.updatedAt || 0) > (mine.updatedAt || 0)) { toPut.push(t === 'transports' && r.fileIds === undefined && mine.fileIds ? { ...r, fileIds: mine.fileIds } : r); summary.updated++; }
         else summary.kept++;
       }
       if (toPut.length) await db.putMany(t, toPut);

@@ -16,8 +16,37 @@ export const store = {
       await store.fillFromSeed();
       await store.setSetting('seeded', 1);
     }
-    await store.fillMapLink();
+    await store.fillLaterFields();
     await store.fillExtra();
+  },
+
+  // 때가 되면 나타나는 메뉴의 내용: 내 PC 전용 파일에서 설정에 옮겨 적어요. 다른 폰에는 데이터 가져오기로 가요.
+  async fillExtra() {
+    if (location.protocol === 'https:') return; // 배포본에는 파일이 없어요
+    try {
+      const { EXTRA } = await import(`./private-extra.js?t=${Date.now()}`);
+      if (store.setting('extra')?.ver !== EXTRA.ver) await store.setSetting('extra', EXTRA);
+    } catch { /* 파일이 없으면 그대로 */ }
+  },
+
+  // 나중에 생긴 항목(지도 링크, 교통편의 수하물·예약번호)은 이미 채워 둔 내 PC 데이터에 한 번 옮겨 적어요.
+  // 직접 적은 값은 건드리지 않아요. (배포본에는 데이터 파일이 없어요)
+  async fillLaterFields() {
+    const trip = mem.trips?.[0];
+    if (!trip || location.protocol === 'https:') return;
+    const bare = mem.transports.filter((t) => t.baggage === undefined);
+    if (trip.mapLink !== undefined && !bare.length) return;
+    const seed = await loadSeed();
+    if (!seed) return;
+    const link = seed.trips?.find((t) => t.id === trip.id)?.mapLink;
+    if (trip.mapLink === undefined && link) await store.save('trips', { ...trip, mapLink: link });
+    for (const t of bare) {
+      const from = seed.transports?.find((x) => x.title === t.title && x.date === t.date);
+      if (!from || from.baggage === undefined) continue;
+      // 수하물 규정을 확인하라던 예전 메모는 새 값으로 바꿔요
+      const memo2 = { '좌석·수하물 규정 확인 필요': '좌석 확인 필요', '수하물 규정 확인 필요': '' }[t.memo2] ?? t.memo2;
+      await store.save('transports', { ...t, baggage: from.baggage, ref: t.ref || from.ref, memo2 });
+    }
   },
 
   // 때가 되면 나타나는 메뉴의 내용: 내 PC 전용 파일에서 설정에 옮겨 적어요. 다른 폰에는 데이터 가져오기로 가요.

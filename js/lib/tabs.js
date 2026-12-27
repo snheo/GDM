@@ -7,6 +7,7 @@ import { extraOpen } from './extra.js';
 export const MENU_ITEMS = [
   ['home', '홈', 'home', '오늘 할 일과 남은 날'],
   ['timeline', '일정', 'cal', '날짜별 일정 타임라인'],
+  ['summary', '일정 요약', 'table', '달력과 표로 한눈에'],
   ['map', '지도', 'map', '경로와 장소를 지도에서'],
   ['expense', '지출 기록', 'wallet', '가계부와 당일 환율'],
   ['vault', '보관함', 'folder', '예약·서류 보관'],

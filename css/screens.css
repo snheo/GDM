@@ -160,3 +160,40 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .ficon.full{background:var(--brand);color:var(--on-brand)}
 .xline{gap:6px;min-height:36px;border-bottom:1px solid var(--line);font-size:13px}
 .xline .grow{overflow-wrap:anywhere;min-width:0}
+
+/* ---------- 보기 고르기, 요약 화면들 ---------- */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--surface2)}
+.seg button{min-height:32px;border-radius:9px;font-size:13px;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700}
+.c0{--c:#2a9d95}.c1{--c:#7c6fd0}.c2{--c:#d9823f}.c3{--c:#c75c85}.c4{--c:#4f86c6}.cx{--c:var(--ink2)}
+.sumday{padding:12px 14px}
+.sumrow{padding:9px 0;border-top:1px solid var(--line);margin-top:8px;cursor:pointer;font-size:13px}
+.sumrow .xbtn{display:inline-grid;width:24px;height:24px;vertical-align:middle;margin-left:2px}
+.sumtime{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0}
+.ticket .bag{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 10px;font-size:12px}
+.nbar{display:flex;gap:2px;margin-top:10px;height:30px;border-radius:8px;overflow:hidden}
+.nbar span{display:grid;place-items:center;min-width:0;background:var(--c);color:#fff;font-size:11px;font-weight:700}
+.ndot{flex:none;width:12px;height:36px;border-radius:6px;background:var(--c)}
+.ncount{font-size:18px;white-space:nowrap}
+.cal{padding:12px 8px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px}
+.calw{text-align:center;font-size:10px;color:var(--ink2)}
+.cout{min-height:58px;padding-top:4px;text-align:center;font-size:11px;color:var(--ink2);opacity:.4}
+.cday{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:58px;padding:4px 1px;border-radius:9px;border:2px solid transparent;border-top:4px solid var(--c);background:var(--surface2)}
+.cday b{font-size:13px}
+.cday span{font-size:9px;line-height:1.2;max-width:100%;word-break:break-all;text-align:center}
+.cday .ic{width:11px;height:11px;color:var(--ink2)}
+.cday[aria-pressed="true"]{border-color:var(--brand);border-top-color:var(--c);background:var(--brand-soft)}
+.smove{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12px;color:var(--ink2)}
+.smove .ic{flex:none;width:13px;height:13px}
+.splans{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.splans li{display:grid;grid-template-columns:52px 1fr;gap:6px;padding:3px 0;overflow-wrap:anywhere}
+.splans .num{font-size:11px;color:var(--ink2)}
+.stblbox{padding:4px 8px}
+.stbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.stbl th{text-align:left;font-size:11px;color:var(--ink2);padding:6px 4px;border-bottom:1px solid var(--line)}
+.stbl th:first-child{width:48px}.stbl th:last-child{width:72px}
+.stbl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.stbl tr:last-child td{border-bottom:0}
+.stbl td:first-child{border-left:4px solid var(--c);padding-left:5px}
+.stbl tbody tr{cursor:pointer}

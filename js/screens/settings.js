@@ -8,6 +8,7 @@ import { esc, formValues } from '../utils.js';
 import { openMapKey } from '../components/mapKey.js';
 import { mapsKey, mapsProblem } from '../map/gmap.js';
 import { nav } from '../nav.js';
+import { openEarly } from '../lib/extra.js';
 import { MENU_ITEMS, DEFAULT_TABS, barTabs, setBarTabs, menuItem, extraItem } from '../lib/tabs.js';
 
 // 되돌릴 수 없는 일이라 창에서 한 번 더 확인해요
@@ -56,6 +57,14 @@ export default {
       setBarTabs(tabs); nav.rerender();
     },
   },
+  mount(el) {
+    let taps = [];
+    el.querySelector('.hd h2').addEventListener('click', () => {
+      taps = [...taps.filter((t) => Date.now() - t < 3000), Date.now()];
+      if (taps.length >= 5 && store.setting('extra')) { openEarly(); nav.go('extra'); }
+    });
+  },
+
   actions: {
     'reset-tabs'() { setBarTabs(DEFAULT_TABS); nav.rerender(); },
     gkey() { openMapKey(); },

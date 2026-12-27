@@ -1,4 +1,4 @@
-// 교통 화면: 시간표(티켓 카드), 카드를 누르면 올려 둔 티켓(PDF·사진)을 폰의 앱으로 열어요
+// 교통 화면: 요약(날짜별 한눈에) / 상세(티켓 카드). 누르면 올려 둔 티켓(PDF·사진)을 폰의 앱으로 열어요
 import { store } from '../store.js';
 import { db } from '../db.js';
 import { fab } from '../components/fab.js';
@@ -8,10 +8,12 @@ import { header } from '../components/header.js';
 import { regionFilter } from '../components/regionFilter.js';
 import { sheet, toast, ui } from '../ui.js';
 import { nav } from '../nav.js';
-import { esc, md, dow, formValues, uid } from '../utils.js';
+import { segment } from '../components/segment.js';
+import { esc, md, dow, formValues, uid, copyText } from '../utils.js';
 
 const KIND = [{ key: 'plane', label: '비행기' }, { key: 'train', label: '기차' }, { key: 'bus', label: '버스' }, { key: 'ship', label: '배' }];
 
+let mode = 'sum'; // 'sum' 요약 | 'all' 상세
 const cache = new Map(); // fileId → 파일. 누르자마자 열 수 있게 화면을 그릴 때 읽어 둬요 (아이폰은 늦게 열면 막아요)
 const filesOf = async (t) => (await Promise.all((t.fileIds || []).map((id) => db.get('files', id)))).filter(Boolean);
 
@@ -22,7 +24,20 @@ function ticket(t) {
     <div class="mid"><div><div class="tm num">${esc(t.depTime)}</div><div class="pl">${esc(t.depPlace)}</div></div>
       <div class="arrow">${ic('chev', 'sm')}<span>${esc(t.dur)}</span></div>
       <div><div class="tm num">${esc(t.arrTime)}</div><div class="pl">${esc(t.arrPlace)}</div></div></div>
+    ${t.baggage || t.ref ? `<div class="bag">${t.baggage ? `<span>수하물 ${esc(t.baggage)}</span>` : ''}${t.ref ? `<span>예약번호 <b class="num">${esc(t.ref)}</b></span>` : ''}</div>` : ''}
     <div class="bot"><span>${esc(t.memo1 || '')}</span><span>${esc(t.memo2 || '')}</span>${n ? `<span class="pill brand">${ic('file', 'sm')}티켓 ${n}</span>` : ''}</div></div>`;
+}
+
+// 요약: 날짜별로 묶은 표 모양
+function summary(list) {
+  const dates = [...new Set(list.map((t) => t.date))];
+  return dates.map((date) => `<section class="card sumday"><b class="small">${md(date)}(${dow(date)})</b>${list.filter((t) => t.date === date).map((t) => `
+    <div class="sumrow" role="button" tabindex="0" data-action="row" data-id="${t.id}">
+      <div class="row sp"><b>${esc(t.title)}</b>${t.fileIds?.length ? `<span class="pill brand">${ic('file', 'sm')}티켓</span>` : ''}</div>
+      <div class="sumtime"><span><b class="num">${esc(t.depTime)}</b> ${esc(t.depPlace)}</span>${ic('chev', 'sm')}<span><b class="num">${esc(t.arrTime)}</b> ${esc(t.arrPlace)}</span></div>
+      ${t.baggage ? `<div class="tiny muted">수하물 ${esc(t.baggage)}</div>` : ''}
+      ${t.ref ? `<div class="tiny muted">예약번호 <b class="num">${esc(t.ref)}</b> <button class="xbtn" data-action="copy" data-text="${esc(t.ref)}" aria-label="예약번호 복사">${ic('copy', 'sm')}</button></div>` : ''}
+    </div>`).join('')}</section>`).join('');
 }
 
 // 파일이 여러 개면 어느 것을 열지 골라요
@@ -34,7 +49,7 @@ function openList(t, files) {
 }
 
 async function openForm(id) {
-  const t = id ? store.byId('transports', id) : { kind: 'train', title: '', date: store.trip().start, depTime: '', depPlace: '', arrTime: '', arrPlace: '', dur: '', memo1: '', memo2: '' };
+  const t = id ? store.byId('transports', id) : { kind: 'train', title: '', date: store.trip().start, depTime: '', depPlace: '', arrTime: '', arrPlace: '', dur: '', baggage: '', ref: '', memo1: '', memo2: '' };
   const attached = id ? await filesOf(t) : [];
   const removed = new Set();
   const f = (name, label, type = 'text', ph = '') => `<div class="field"><label class="lbl" for="tf-${name}">${label}</label><input class="inp" id="tf-${name}" name="${name}" type="${type}" value="${esc(t[name] ?? '')}" placeholder="${ph}"></div>`;
@@ -45,7 +60,7 @@ async function openForm(id) {
       ${f('title', '이름', 'text', '예: KE723, 라피트')}${f('date', '날짜', 'date')}
       <div class="grid2">${f('depTime', '출발 시각', 'time')}${f('arrTime', '도착 시각', 'time')}</div>
       <div class="grid2">${f('depPlace', '출발지')}${f('arrPlace', '도착지')}</div>
-      ${f('dur', '소요 시간', 'text', '예: 1시간 55분')}${f('memo1', '메모 1', 'text', '좌석, 요금 등')}${f('memo2', '메모 2', 'text', '예약번호 등')}
+      ${f('dur', '소요 시간', 'text', '예: 1시간 55분')}${f('baggage', '위탁 수하물', 'text', '예: 23kg, 1인 2개')}${f('ref', '예약번호')}${f('memo1', '메모 1', 'text', '좌석, 요금 등')}${f('memo2', '메모 2')}
       <div class="field"><label class="lbl" for="tf-files">티켓 파일 (PDF·사진, 여러 개 가능)</label><input class="inp" id="tf-files" name="files" type="file" accept="application/pdf,image/*" multiple>
         ${attached.map((a) => `<div class="row" data-file="${a.id}" style="gap:6px;margin-top:6px">${ic('file', 'sm')}<span class="grow small" style="overflow-wrap:anywhere">${esc(a.name)}</span><button class="xbtn" type="button" data-action="unfile" data-fid="${a.id}" aria-label="${esc(a.name)} 빼기">${ic('x', 'sm')}</button></div>`).join('')}</div>
       <button class="btn block" type="submit">저장</button>
@@ -76,6 +91,15 @@ async function openForm(id) {
   });
 }
 
+// 티켓이 하나면 바로 열고, 여러 개면 골라요. 아직 없으면 올릴 수 있는 창
+function openTicket(id) {
+  const t = store.byId('transports', id);
+  const files = (t.fileIds || []).map((x) => cache.get(x)).filter(Boolean);
+  if (!files.length) openForm(t.id);
+  else if (files.length === 1) openFile(files[0]);
+  else openList(t, files);
+}
+
 export default {
   id: 'transport', tab: 'more',
 
@@ -85,21 +109,23 @@ export default {
     cache.clear();
     for (const t of list) for (const f of await filesOf(t)) cache.set(f.id, f);
     return `${header('교통', { right: area.select })}<div class="stack" style="padding-bottom:64px">
+      ${segment([['sum', '요약'], ['all', '상세']], mode)}
       <div class="sec-t"><h3>시간표</h3><span>${list.length}건 · 오프라인 저장</span></div>
-      ${list.length ? list.map(ticket).join('') : '<div class="card flat small muted">아직 교통편이 없어요. 오른쪽 아래 + 로 적어 보세요.</div>'}
+      ${list.length ? (mode === 'sum' ? summary(list) : list.map(ticket).join('')) : '<div class="card flat small muted">아직 교통편이 없어요. 오른쪽 아래 + 로 적어 보세요.</div>'}
     </div>${fab('교통 추가')}`;
   },
 
   changes: { area(el) { ui.filter.transport = el.value; nav.rerender(); } },
   actions: {
     add() { openForm(null); },
-    view(el) {
-      const t = store.byId('transports', el.dataset.id);
-      const files = (t.fileIds || []).map((id) => cache.get(id)).filter(Boolean);
-      if (!files.length) openForm(t.id); // 아직 티켓이 없으면 올릴 수 있는 창
-      else if (files.length === 1) openFile(files[0]);
-      else openList(t, files);
-    },
+    view(el) { openTicket(el.dataset.id); },
     edit(el) { openForm(el.dataset.id); },
+    mode(el) { mode = el.dataset.v; nav.rerender(); },
+    row(el) { // 티켓이 있으면 바로 열고, 없으면 상세로
+      const t = store.byId('transports', el.dataset.id);
+      if ((t.fileIds || []).some((id) => cache.get(id))) openTicket(t.id);
+      else { mode = 'all'; nav.rerender(); }
+    },
+    async copy(el) { toast((await copyText(el.dataset.text)) ? '복사했어요' : '복사하지 못했어요'); },
   },
 };
