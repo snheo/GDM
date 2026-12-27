@@ -17,14 +17,15 @@ export const store = {
       await store.setSetting('seeded', 1);
     }
     await store.fillLaterFields();
+    await store.applyNewSchedule();
     await store.fillExtra();
   },
 
-  // 때가 되면 나타나는 메뉴의 내용: 내 PC 전용 파일에서 설정에 옮겨 적어요. 다른 폰에는 데이터 가져오기로 가요.
+  // 때가 되면 나타나는 메뉴의 내용: 앱에 함께 들어 있는 파일에서 설정에 옮겨 적어요.
   async fillExtra() {
-    if (location.protocol === 'https:') return; // 배포본에는 파일이 없어요
     try {
-      const { EXTRA } = await import(`./private-extra.js?t=${Date.now()}`);
+      // 내 PC 에서는 고친 내용이 바로 읽히게, 배포본에서는 미리 저장해 둔 파일을 그대로(오프라인) 읽어요
+      const { EXTRA } = await import(location.protocol === 'https:' ? './extra-content.js' : `./extra-content.js?t=${Date.now()}`);
       if (store.setting('extra')?.ver !== EXTRA.ver) await store.setSetting('extra', EXTRA);
     } catch { /* 파일이 없으면 그대로 */ }
   },
@@ -49,21 +50,54 @@ export const store = {
     }
   },
 
-  // 때가 되면 나타나는 메뉴의 내용: 내 PC 전용 파일에서 설정에 옮겨 적어요. 다른 폰에는 데이터 가져오기로 가요.
-  async fillExtra() {
-    if (location.protocol === 'https:') return; // 배포본에는 파일이 없어요
-    try {
-      const { EXTRA } = await import(`./private-extra.js?t=${Date.now()}`);
-      if (store.setting('extra')?.ver !== EXTRA.ver) await store.setSetting('extra', EXTRA);
-    } catch { /* 파일이 없으면 그대로 */ }
-  },
-
-  // 지도 링크는 나중에 생긴 항목이라, 이미 채워 둔 내 PC 데이터에는 한 번 옮겨 적어요. (배포본에는 데이터 파일이 없어요)
-  async fillMapLink() {
+  // 내 PC 전용 데이터의 일정이 새 판(rev)이 되면 일정·보관함·체크리스트만 한 번 바꿔요.
+  // 지출·기록·첨부·교통·숙소는 그대로이고, 직접 적거나 고친 줄은 남겨요. (배포본에는 데이터 파일이 없어요)
+  async applyNewSchedule() {
     const trip = mem.trips?.[0];
-    if (!trip || trip.mapLink !== undefined || location.protocol === 'https:') return;
-    const link = (await loadSeed())?.trips?.find((t) => t.id === trip.id)?.mapLink;
-    if (link) await store.save('trips', { ...trip, mapLink: link });
+    if (!trip || location.protocol === 'https:') return;
+    const seed = await loadSeed();
+    const freshTrip = seed?.trips?.find((t) => t.id === trip.id);
+    if (!seed?.rev || !freshTrip || store.setting('seedRev') === seed.rev) return;
+    try {
+      localStorage.setItem('gdm-schedule-backup', JSON.stringify({ at: Date.now(), days: trip.days, plans: mem.plans, vault: mem.vault, checklist: mem.checklist }));
+    } catch { /* 저장 공간이 없어도 계속해요 */ }
+
+    const now = Date.now();
+    const keys = { plans: (r) => `${r.day}|${r.name}`, vault: (r) => r.title, checklist: (r) => r.text };
+    for (const [table, keyFn] of Object.entries(keys)) {
+      const old = mem[table];
+      // 처음 채울 때 생긴 줄은 모두 시각이 같아요. 그 시각이 아니면 직접 적거나 고친 줄이에요.
+      const count = new Map();
+      old.forEach((r) => count.set(r.updatedAt, (count.get(r.updatedAt) || 0) + 1));
+      const [stamp, many] = [...count].sort((a, b) => b[1] - a[1])[0] || [];
+      const touched = (r) => many < 2 || r.updatedAt !== stamp;
+      const byKey = new Map(old.map((r) => [keyFn(r), r]));
+      const used = new Set();
+      const rows = seed[table].map((f) => {
+        const mine = byKey.get(keyFn(f));
+        if (!mine) return { ...f, updatedAt: now };
+        used.add(mine.id);
+        if (table === 'checklist') return { ...f, id: mine.id, done: mine.done, updatedAt: now };
+        if (touched(mine)) return table === 'plans' ? { ...mine, order: f.order } : mine;
+        return { ...f, id: mine.id, updatedAt: now };
+      });
+      const extra = old.filter((r) => !used.has(r.id) && touched(r))
+        .map((r, i) => (table === 'plans' ? { ...r, order: 100 + i } : r));
+      await db.clear(table);
+      await db.putMany(table, [...rows, ...extra]);
+    }
+
+    const days = freshTrip.days.map((f) => {
+      const mine = trip.days.find((d) => d.n === f.n);
+      if (!mine) return f;
+      const { missions, missionDone, photoDone, celebrateDone } = mine;
+      return { ...f, missions, missionDone, photoDone, celebrateDone };
+    });
+    await store.save('trips', { ...trip, days: [...days, ...trip.days.filter((d) => !freshTrip.days.some((f) => f.n === d.n))] });
+    const weather = seed.settings.find((x) => x.key === 'weatherData');
+    if (weather) await store.setSetting('weatherData', weather.value);
+    await store.setSetting('seedRev', seed.rev);
+    await store.reload();
   },
 
   async reload() {

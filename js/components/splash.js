@@ -11,10 +11,12 @@ const BY_TITLE = [['오로라', 'aurora'], ['디즈니', 'park'], ['조슈아', 
 // 그 밖의 날은 지역 순서로: 두 번째 지역 / 세 번째 지역만 어울리는 그림이 있어요
 const BY_REGION = [null, 'aurora', 'beach'];
 
-// 첫날은 출발 그림, 특별히 어울리는 그림이 없는 날(여행 전·후, 데이터가 없을 때 포함)은 표지 그림이에요.
+// 출발 전에는 결혼식 그림, 첫날은 출발 그림, 특별히 어울리는 그림이 없는 날(여행 뒤, 데이터가 없을 때 포함)은 표지 그림이에요.
 export function dayImage() { // 홈 카드의 작은 그림도 같은 규칙을 써요
   const trip = store.trip();
-  const dayNo = trip && tripPhase(trip).dayNo;
+  const phase = trip && tripPhase(trip);
+  if (phase?.state === 'before') return 'wedding';
+  const dayNo = phase?.dayNo;
   if (!dayNo) return 'cover';
   if (dayNo === 1) return 'departure';
   const title = trip.days.find((d) => d.n === dayNo)?.title || '';
