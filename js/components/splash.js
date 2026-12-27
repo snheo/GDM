@@ -2,7 +2,8 @@
 // 1.5초가 지나면 저절로, 그 전에 한 번 누르면 바로 넘어가요.
 import { store } from '../store.js';
 import { ui } from '../ui.js';
-import { tripPhase } from '../config.js';
+import { tripPhase, getNow } from '../config.js';
+import { extraOpen } from '../lib/extra.js';
 import { tripRegions, regionIndex } from '../lib/regions.js';
 
 const SHOW_MS = 1500;
@@ -14,6 +15,9 @@ const BY_REGION = [null, 'aurora', 'beach'];
 // 출발 전에는 결혼식 그림, 첫날은 출발 그림, 특별히 어울리는 그림이 없는 날(여행 뒤, 데이터가 없을 때 포함)은 표지 그림이에요.
 export function dayImage() { // 홈 카드의 작은 그림도 같은 규칙을 써요
   const trip = store.trip();
+  // 때가 되면 나타나는 메뉴가 열리는 날은 그 시각부터 자정까지 그 그림이에요
+  const x = extraOpen();
+  if (x && getNow().date === x.at.slice(0, 10)) return 'aaday';
   const phase = trip && tripPhase(trip);
   if (phase?.state === 'before') return 'wedding';
   const dayNo = phase?.dayNo;

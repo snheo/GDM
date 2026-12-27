@@ -46,13 +46,13 @@ async function boot() {
   showSplash();
   start();
 
-  // 앱을 켜 둔 채로 때가 되면 하단 메뉴를 바로 바꿔요. (쓰던 글이 지워지지 않게 화면은 더보기만 다시 그려요)
+  // 앱을 켜 둔 채로 때가 되면 하단 메뉴를 바로 바꿔요. (쓰던 글이 지워지지 않게 화면은 홈과 더보기만 다시 그려요)
   let extraShown = !!extraOpen();
   const watchExtra = () => {
     if (!!extraOpen() === extraShown) return;
     extraShown = !extraShown;
     const here = location.hash.replace(/^#\/?/, '') || 'home';
-    if (here === 'more') nav.rerender(); else renderTabbar(here);
+    if (here === 'more' || here === 'home') nav.rerender(); else renderTabbar(here);
   };
   setInterval(watchExtra, 15000);
   document.addEventListener('visibilitychange', watchExtra);
