@@ -75,7 +75,7 @@ export default {
     const today = days.find((d) => d.n === tripPhase(trip).dayNo);
     if (!days.some((d) => d.date === picked)) picked = (today || days[0]).date;
     return `${header('일정 요약')}<div class="stack">
-      ${segment([['cal', '달력'], ['tbl', '표']], mode)}
+      ${segment([['cal', ic('cal'), '달력'], ['tbl', ic('table'), '표']], mode)}
       ${mode === 'cal' ? calendar(days) + dayCard(days.find((d) => d.date === picked)) : table(days)}
     </div>`;
   },

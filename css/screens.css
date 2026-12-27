@@ -197,3 +197,39 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .stbl tr:last-child td{border-bottom:0}
 .stbl td:first-child{border-left:4px solid var(--c);padding-left:5px}
 .stbl tbody tr{cursor:pointer}
+
+/* 보기 고르기의 아이콘 */
+.seg button .ic{width:18px;height:18px;vertical-align:middle}
+/* 지출: 결제자·수단 고르기 */
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.xform .pick label{flex:1;min-width:64px;position:relative;color:var(--ink);cursor:pointer}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick span{display:block;text-align:center;padding:8px 6px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.pick input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+.pick input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+/* 지출: 결제자×수단 합계표, 필터 표 */
+.xscroll{overflow-x:auto;margin-top:6px}
+.xtable.xsum{font-size:12px}
+.xtable.xsum th,.xtable.xsum td{text-align:right;white-space:nowrap;padding:6px 4px}
+.xtable.xsum th:first-child,.xtable.xsum td:first-child{text-align:left}
+.xtable.xsum tbody tr{cursor:default}
+.xbox{padding:4px 8px;overflow-x:auto}
+.xtable.xlist{font-size:12px}
+.xtable.xlist th,.xtable.xlist td{padding-left:3px;padding-right:3px}
+.xtable.xlist td:not(.memo){white-space:nowrap}
+.fh{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:var(--ink2);padding:4px 0;white-space:nowrap}
+.fh .ic{width:11px;height:11px}
+.fh.on{color:var(--brand);font-weight:700}
+
+/* 추천 표 */
+.xtable.rtable{table-layout:fixed;font-size:12px}
+.xtable.rtable th,.xtable.rtable td{padding-left:3px;padding-right:3px;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.xtable.rtable th:nth-child(1){width:44px}
+.xtable.rtable th:nth-child(3){width:82px}
+.xtable.rtable th:nth-child(4){width:52px}
+.xtable.rtable th:nth-child(5){width:30px}
+.xtable.rtable .memo{white-space:normal;width:auto}
+.rlinks a{display:block;padding:0 0 6px;color:var(--brand)}
+.rline{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;font-size:13px;overflow-wrap:anywhere}
+.rlink{display:block;color:var(--brand);text-decoration:underline;padding:2px 0}
+.recbtn{margin-left:auto}

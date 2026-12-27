@@ -18,7 +18,24 @@ export const store = {
     }
     await store.fillLaterFields();
     await store.applyNewSchedule();
+    await store.fillRecs();
     await store.fillExtra();
+  },
+
+  // 추천 목록(private-recs.js)이 새로 만들어졌으면 옮겨 적어요. 직접 고치거나 지운 곳은 그대로 둬요.
+  async fillRecs() {
+    if (location.protocol === 'https:') return;
+    const seed = await loadSeed();
+    if (!seed?.recs || store.setting('recsRev') === seed.recsRev) return;
+    const removed = new Set(store.setting('recsRemoved') || []);
+    const mine = new Map(mem.recs.map((r) => [r.id, r]));
+    const fresh = new Set(seed.recs.map((r) => r.id));
+    const now = Date.now();
+    const rows = seed.recs.filter((r) => !removed.has(r.id) && !mine.get(r.id)?.edited).map((r) => ({ ...r, updatedAt: now }));
+    for (const r of mem.recs) if (r.src === 'seed' && !r.edited && !fresh.has(r.id)) await db.delete('recs', r.id);
+    await db.putMany('recs', rows);
+    await store.reload();
+    await store.setSetting('recsRev', seed.recsRev);
   },
 
   // 때가 되면 나타나는 메뉴의 내용: 앱에 함께 들어 있는 파일에서 설정에 옮겨 적어요.
@@ -63,7 +80,7 @@ export const store = {
     } catch { /* 저장 공간이 없어도 계속해요 */ }
 
     const now = Date.now();
-    const keys = { plans: (r) => `${r.day}|${r.name}`, vault: (r) => r.title, checklist: (r) => r.text };
+    const keys = { plans: (r) => `${r.day}|${r.seedName || r.name}`, vault: (r) => r.title, checklist: (r) => r.text };
     for (const [table, keyFn] of Object.entries(keys)) {
       const old = mem[table];
       // 처음 채울 때 생긴 줄은 모두 시각이 같아요. 그 시각이 아니면 직접 적거나 고친 줄이에요.

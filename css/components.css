@@ -89,7 +89,7 @@ textarea.inp{resize:vertical;min-height:84px}
 .xdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;flex:none}
 .row>.xdot{margin-right:0}
 .fab{position:absolute;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:5;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);box-shadow:0 8px 20px rgba(0,0,0,.3)}
-.xform{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center}
+.xform{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
 .xform label{font-size:12px;color:var(--ink2)}
 .xform .btn{grid-column:1/-1}
 .xform .amount{display:grid;grid-template-columns:minmax(0,85fr) minmax(74px,15fr);gap:6px}

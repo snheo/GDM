@@ -2,10 +2,10 @@
 // 여기에는 "저장/읽기/삭제" 같은 기본 동작만 있어요. 앱의 규칙은 store.js 에 있어요.
 
 const DB_NAME = 'gildongmu-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 테이블을 늘리면 올려요
 
 // 테이블(Object Store) 목록. 'settings' 는 key 로, 나머지는 id 로 찾아요.
-export const TABLES = ['trips', 'plans', 'transports', 'stays', 'vault', 'files', 'checklist', 'expenses', 'journal', 'photos', 'settings'];
+export const TABLES = ['trips', 'plans', 'transports', 'stays', 'vault', 'files', 'checklist', 'expenses', 'journal', 'photos', 'recs', 'settings'];
 const KEY_PATH = { settings: 'key' };
 
 let opening = null;
@@ -19,7 +19,11 @@ function open() {
         if (!database.objectStoreNames.contains(t)) database.createObjectStore(t, { keyPath: KEY_PATH[t] || 'id' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      // 다른 탭이 새 버전을 열면 비켜 줘요
+      req.result.onversionchange = () => { req.result.close(); opening = null; };
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error);
   });
   return opening;

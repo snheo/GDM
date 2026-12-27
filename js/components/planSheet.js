@@ -12,9 +12,10 @@ import { addPlan, updatePlan, removePlan } from '../lib/plans.js';
 const radio = (name, items, current) => `<div class="rchips">${items.map((it) =>
   `<label class="rchip"><input type="radio" name="${name}" value="${it.key}" ${it.key === current ? 'checked' : ''}><span>${it.label}</span></label>`).join('')}</div>`;
 
-export function openPlanSheet({ id = null, day = ui.day } = {}) {
+// preset 은 새 일정에 미리 채워 둘 값이에요 (추천에서 넣을 때)
+export function openPlanSheet({ id = null, day = ui.day, preset = {} } = {}) {
   const p = id ? store.byId('plans', id) : null;
-  const v = p || { day, name: '', kind: 'sight', time: '', memo: '', q: '', star: '' };
+  const v = p || { day, name: '', kind: 'sight', time: '', memo: '', q: '', star: '', ...preset };
   const days = store.trip().days;
   let confirmDelete = false;
 

@@ -16,12 +16,16 @@ import { weatherOf, weatherLook, refreshWeather } from '../lib/weather.js';
 import { placeLink } from '../lib/links.js';
 import { header } from '../components/header.js';
 import { openPlanSheet } from '../components/planSheet.js';
+import { openRecsFor } from './recs.js';
+import { tripRegions, regionNameAt } from '../lib/regions.js';
 import { ui, toast } from '../ui.js';
 import { nav } from '../nav.js';
 import { esc, md, dow } from '../utils.js';
 
 const RES_CLASS = { done: 'ok', need: 'bad', rec: 'warn', check: 'info' };
 const resLabel = (k) => RES.find((r) => r.key === k)?.label || '';
+// 가게를 아직 안 정한 칸에는 추천을 볼 수 있는 버튼을 달아요
+const undecided = (p) => p.kind === 'food' && p.res === 'check' && /안 정함|당일 결정/.test(p.memo || '');
 
 function summary(info) {
   const w = weatherOf(info), look = w && weatherLook(w.code);
@@ -53,7 +57,7 @@ export default {
           <div class="rail"><button class="dot" data-action="toggle" data-id="${p.id}" aria-label="${esc(p.name)} 다녀왔어요 표시" aria-pressed="${p.done}">${s === 'done' ? ic('tick') : ic(KIND_ICON[p.kind] || 'pin')}</button></div>
           <div class="it" role="button" tabindex="0" data-action="edit" data-id="${p.id}">
             <div class="itbody"><b>${p.star === 'must' ? '<span class="star">★</span>' : ''}${esc(p.name)}</b>${p.memo ? `<span>${esc(p.memo)}</span>` : ''}
-              <div class="tagrow">${s === 'now' ? '<span class="nowbadge">지금</span>' : ''}${p.res ? `<span class="tag ${RES_CLASS[p.res]}">${resLabel(p.res)}</span>` : ''}</div></div>
+              <div class="tagrow">${s === 'now' ? '<span class="nowbadge">지금</span>' : ''}${p.res ? `<span class="tag ${RES_CLASS[p.res]}">${resLabel(p.res)}</span>` : ''}${undecided(p) ? `<button class="btn sm line recbtn" data-action="recs" data-id="${p.id}">${ic('star', 'sm')}추천 보기</button>` : ''}</div></div>
             <div class="itside"><span class="grip" role="img" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">${ic('grip', 'fill')}</span>
               ${p.q ? `<a class="maplink" href="${placeLink(p.q)}" target="_blank" rel="noopener" aria-label="${esc(p.name)} 구글 지도에서 보기" title="구글 지도에서 보기">${ic('pin')}</a>` : ''}</div>
           </div></li>`;
@@ -97,6 +101,13 @@ export default {
       ui.wdate = info.date; nav.go('weather');
     },
     add() { openPlanSheet({ day: ui.day }); },
+    recs(el) {
+      const p = store.byId('plans', el.dataset.id), trip = store.trip(), stays = store.all('stays');
+      const date = trip.days.find((d) => d.n === p.day)?.date;
+      const hour = /(\d{1,2}:\d{2})/.exec(p.time || '')?.[1]?.padStart(5, '0') || '12:00';
+      const region = regionNameAt(tripRegions(trip, stays), date, hour, store.all('transports'), stays);
+      openRecsFor({ cat: /카페/.test(p.name + p.memo) ? '카페' : '음식', region, planId: p.id });
+    },
     edit(el, e) {
       if (e.target.closest('a')) return; // 지도 아이콘은 지도만 열어요
       ui.sel = el.dataset.id; openPlanSheet({ id: el.dataset.id });
