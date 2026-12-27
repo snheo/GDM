@@ -1,77 +1,193 @@
-// 지출 기록(가계부): 통화별(CAD · USD · KRW) 합계, 당일 환율, 항목별 비율, 추가/삭제
-// 환율은 "1 외화 = 몇 원"으로 적어요. 오프라인에서도 직접 입력할 수 있어요.
+// 지출 기록(가계부): 총 지출, 당일 환율, 날짜별 달력, 고른 날의 상세표, 오른쪽 아래 + 버튼으로 추가
+// 환율은 "1 외화 = 몇 원"이에요. (lib/rates.js 에서 자동으로 받아요)
 import { store } from '../store.js';
 import { ic } from '../icons.js';
 import { EXPENSE_CATS, CURRENCIES, getNow } from '../config.js';
 import { header } from '../components/header.js';
-import { toast } from '../ui.js';
+import { regionFilter } from '../components/regionFilter.js';
+import { tripRegions, regionNameAt } from '../lib/regions.js';
+import { rateOf, refreshRates, setRates } from '../lib/rates.js';
+import { sheet, toast, ui } from '../ui.js';
 import { nav } from '../nav.js';
 import { esc, krw, md, dow, formValues } from '../utils.js';
 
 const money = (n, cur) => (cur === 'KRW' ? '₩' : cur + ' ') + (cur === 'KRW' ? Math.round(n) : Math.round(n * 100) / 100).toLocaleString('ko-KR');
-const rateOf = (cur) => cur === 'KRW' ? 1 : Number(store.setting('rate:' + cur, 0)) || 0;
-let formCur = 'CAD'; // 지출 추가 때 고른 통화를 기억해요
+// 달력 칸에 들어갈 짧은 금액
+const short = (n) => n >= 10000 ? (Math.round(n / (n >= 1000000 ? 10000 : 1000)) / (n >= 1000000 ? 1 : 10)).toLocaleString('ko-KR') + '만' : Math.round(n).toLocaleString('ko-KR');
+// 원화 환산. 기록할 때 환율이 없었던 항목은 지금 환율로 계산해요. 그것도 없으면 0
+const inKrw = (e) => e.amount * (e.cur === 'KRW' ? 1 : e.rate || rateOf(e.cur));
+const sum = (list) => list.reduce((a, e) => a + inKrw(e), 0);
+const dot = (cat) => `<i class="xdot" style="background:${EXPENSE_CATS[cat] || '#888'}"></i>`;
+
+let selected = '';  // 달력에서 고른 날짜
+let month = '';     // 보고 있는 달 'YYYY-MM'
+let seenToday = ''; // 날짜가 바뀌면 오늘로 다시 맞춰요
+let lastArea = '';
+
+const pick = (date) => { selected = date; month = date.slice(0, 7); };
+
+// 처음 열었거나 날짜가 바뀌었으면 오늘, 지역을 바꿨으면 그 지역의 오늘(없으면 첫날)
+function syncSelection(area) {
+  const today = getNow().date;
+  if (seenToday !== today) { seenToday = today; pick(today); }
+  if (area.name !== lastArea) {
+    lastArea = area.name;
+    const region = area.regions.find((r) => r.name === area.name);
+    if (region && !area.hasDate(selected)) pick(area.hasDate(today) ? today : region.days[0].date);
+  }
+}
+
+function calendar(trip, list) {
+  const [y, m] = month.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay(), count = new Date(y, m, 0).getDate();
+  const today = getNow().date;
+  const byDate = {}; list.forEach((e) => { (byDate[e.date] ||= []).push(e); });
+  const cells = Array.from({ length: first }, () => '<span></span>');
+  for (let d = 1; d <= count; d++) {
+    const date = `${month}-${String(d).padStart(2, '0')}`;
+    const items = byDate[date], total = items ? sum(items) : 0;
+    const cls = ['cal-day', date >= trip.start && date <= trip.end ? 'trip' : '', date === today ? 'today' : ''].filter(Boolean).join(' ');
+    cells.push(`<button class="${cls}" data-action="pick" data-date="${date}" aria-pressed="${date === selected}" aria-label="${m}월 ${d}일${items ? ' ' + krw(total) : ''}"><span>${d}</span><b class="num">${items ? (total ? short(total) : '•') : ''}</b></button>`);
+  }
+  const monthTotal = sum(list.filter((e) => e.date.startsWith(month)));
+  return `<section class="card cal">
+    <div class="row sp"><button class="xbtn" data-action="month" data-step="-1" aria-label="이전 달">${ic('back', 'sm')}</button>
+      <div class="small"><b>${y}년 ${m}월</b>${monthTotal ? ` <span class="muted num">${krw(monthTotal)}</span>` : ''}</div>
+      <button class="xbtn" data-action="month" data-step="1" aria-label="다음 달">${ic('chev', 'sm')}</button></div>
+    <div class="cal-grid">${['일', '월', '화', '수', '목', '금', '토'].map((w) => `<span class="cal-w">${w}</span>`).join('')}${cells.join('')}</div></section>`;
+}
+
+function detail(list) {
+  const day = list.filter((e) => e.date === selected).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+  const title = `<div class="sec-t"><h3>${md(selected)}(${dow(selected)})</h3><span class="num">${day.length ? `${day.length}건` : ''}</span></div>`;
+  if (!day.length) return `${title}<div class="card flat small muted" style="text-align:center;padding:18px">이날 지출이 없어요. 오른쪽 아래 + 로 적어 보세요.</div>`;
+  return `${title}<section class="card" style="padding:4px 12px"><table class="xtable">
+    <thead><tr><th>분류</th><th>메모</th><th>금액</th></tr></thead>
+    <tbody>${day.map((e) => `<tr data-action="edit" data-id="${e.id}" role="button" tabindex="0">
+      <td>${dot(e.cat)}${esc(e.cat)}</td>
+      <td class="memo">${esc(e.memo) || '<span class="muted">-</span>'}</td>
+      <td class="amt num"><b>${money(e.amount, e.cur)}</b>${e.cur !== 'KRW' && inKrw(e) ? `<div class="tiny muted">${krw(inKrw(e))}</div>` : ''}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="2">합계</td><td class="amt num">${krw(sum(day))}</td></tr></tfoot></table></section>
+    <div class="tiny muted" style="text-align:center">줄을 누르면 고치거나 지울 수 있어요</div>`;
+}
+
+function rateLine() {
+  const date = store.setting('rateDate', '');
+  const values = ['CAD', 'USD'].map((c) => `${c} <b class="num">${rateOf(c) ? rateOf(c).toLocaleString('ko-KR') + '원' : '-'}</b>`).join('<span class="muted">·</span>');
+  return `<div class="rateline"><button data-action="rates" aria-label="환율 직접 입력">${values}<span class="tiny muted">${date ? md(date) + ' 기준' : rateOf('CAD') || rateOf('USD') ? '직접 입력' : '받는 중이거나 인터넷이 필요해요'}</span></button>
+    <button class="xbtn" data-action="refresh" aria-label="환율 새로 받기">${ic('sync', 'sm')}</button></div>`;
+}
+
+function openRates() {
+  const f = (cur) => `<div class="field"><label class="lbl" for="rt-${cur}">1 ${cur} = 원</label><input class="inp num" id="rt-${cur}" name="${cur}" inputmode="decimal" value="${rateOf(cur) || ''}"></div>`;
+  sheet.open(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:16px">환율 직접 입력</b><button class="xbtn" data-action="close" aria-label="닫기">${ic('x')}</button></div>
+    <form data-form="save" class="stack" style="gap:10px"><div class="tiny muted">인터넷이 없거나 다른 값을 쓰고 싶을 때 적어요. 내일부터는 다시 자동으로 받아요.</div>
+      <div class="grid2">${f('CAD')}${f('USD')}</div><button class="btn block" type="submit">저장</button></form>`, {
+    forms: { async save(form) {
+      const v = formValues(form), num = (x) => parseFloat(String(x).replace(/,/g, ''));
+      await setRates({ CAD: num(v.CAD), USD: num(v.USD) });
+      sheet.close(); toast('환율을 저장했어요'); nav.rerender();
+    } },
+  });
+}
+
+// 그 날짜·시각에 있던 지역 (지난 날짜를 적으면 그날 낮을 기준으로 해요)
+function cityAt(date) {
+  const now = getNow(), stays = store.all('stays');
+  return regionNameAt(tripRegions(store.trip(), stays), date, date === now.date ? now.time : '12:00', store.all('transports'), stays);
+}
+// 지역마다 마지막에 쓴 통화를 기억해요
+const defaultCur = (city) => store.setting('cur:' + city) || store.setting('cur:last') || 'CAD';
+
+function openForm(id) {
+  const e = id ? store.byId('expenses', id) : null;
+  const date = e?.date || selected || getNow().date;
+  const cur = e?.cur || defaultCur(cityAt(date));
+  const cat = e?.cat || Object.keys(EXPENSE_CATS)[0];
+  const options = (items, on) => items.map((v) => `<option ${v === on ? 'selected' : ''}>${v}</option>`).join('');
+  let confirmDel = false;
+  sheet.open(`<div class="row sp" style="margin-bottom:12px"><b style="font-size:16px">${e ? '지출 수정' : '지출 추가'}</b><button class="xbtn" data-action="close" aria-label="닫기">${ic('x')}</button></div>
+    <form data-form="save" class="xform">
+      <label for="ex-d">날짜</label><input class="inp num" id="ex-d" name="date" type="date" value="${date}" required>
+      <label for="ex-a">금액</label><div class="amount"><input class="inp num" id="ex-a" name="amount" inputmode="decimal" autocomplete="off" placeholder="12345" value="${e ? e.amount : ''}" required>
+        <select class="inp" name="cur" aria-label="통화">${options(CURRENCIES, cur)}</select></div>
+      <label for="ex-c">분류</label><select class="inp" id="ex-c" name="cat">${options(Object.keys(EXPENSE_CATS), cat)}</select>
+      <label for="ex-m">메모</label><textarea class="inp" id="ex-m" name="memo" rows="2" placeholder="예: 점심, 기념품">${esc(e?.memo || '')}</textarea>
+      <button class="btn block" type="submit">${e ? '저장' : '기록'}</button>
+      ${e ? `<button class="btn danger block" type="button" data-action="delete">${ic('trash', 'sm')}<span id="del-label">삭제</span></button>` : ''}
+    </form>`, {
+    mount(s) { if (!e) s.querySelector('#ex-a').focus(); },
+    forms: { async save(form) {
+      const f = formValues(form);
+      const amount = parseFloat(String(f.amount).replace(/,/g, ''));
+      if (!(amount > 0)) { toast('금액을 숫자로 입력해 주세요'); return; }
+      const city = e && e.date === f.date ? e.city || '' : cityAt(f.date);
+      const rate = e && e.cur === f.cur && e.rate ? e.rate : rateOf(f.cur); // 고칠 때는 기록한 때의 환율을 지켜요
+      await store.save('expenses', { ...(e || { tripId: store.trip().id }), date: f.date, city, cat: f.cat, memo: f.memo.trim(), amount, cur: f.cur, rate });
+      if (!e) { await store.setSetting('cur:last', f.cur); if (city) await store.setSetting('cur:' + city, f.cur); }
+      if (ui.filter.expense && ui.filter.expense !== city) ui.filter.expense = ''; // 방금 적은 항목이 가려지지 않게
+      lastArea = ui.filter.expense || '';
+      pick(f.date);
+      sheet.close(); toast(e ? '저장했어요' : `${money(amount, f.cur)} 기록했어요`); nav.rerender();
+    } },
+    actions: { async delete() {
+      if (!confirmDel) { confirmDel = true; document.getElementById('del-label').textContent = '정말 삭제'; return; }
+      await store.remove('expenses', e.id); sheet.close(); toast('삭제했어요'); nav.rerender();
+    } },
+  });
+}
 
 export default {
   id: 'expense', tab: 'more',
 
   async render() {
-    const trip = store.trip(), list = store.all('expenses');
-    const today = getNow().date;
+    const trip = store.trip(), area = regionFilter('expense');
+    syncSelection(area);
+    // 기록할 때 저장한 지역이 있으면 그것으로, 없으면 날짜로 골라요
+    const list = store.all('expenses').filter((e) => !area.name || (e.city ? e.city === area.name : area.hasDate(e.date)));
     const byCur = {}; list.forEach((e) => { byCur[e.cur] = (byCur[e.cur] || 0) + e.amount; });
-    const totalKrw = list.reduce((a, e) => a + (e.rate ? e.amount * e.rate : 0), 0);
-    const missing = list.some((e) => !e.rate);
-    const cats = {}; list.forEach((e) => { cats[e.cat] = (cats[e.cat] || 0) + (e.rate ? e.amount * e.rate : 0); });
+    const totalKrw = sum(list);
+    const missing = list.some((e) => !inKrw(e));
+    const cats = {}; list.forEach((e) => { cats[e.cat] = (cats[e.cat] || 0) + inKrw(e); });
     const catTotal = Object.values(cats).reduce((a, b) => a + b, 0);
-    const dates = [...new Set(list.map((e) => e.date))].sort().reverse();
-    return `${header('지출 기록')}<div class="stack">
+    return `${header('지출 기록', { right: area.select })}<div class="stack" style="padding-bottom:64px">
       <section class="card">
-        <div class="tiny muted">총 지출 (원화 환산)</div><div class="big num">${list.length ? krw(totalKrw) : '₩0'}</div>
+        <div class="tiny muted">${area.name ? esc(area.name) + ' 지출' : '총 지출'} (원화 환산)</div><div class="big num">${list.length ? krw(totalKrw) : '₩0'}</div>
         <div class="row" style="flex-wrap:wrap;gap:4px 12px;margin-top:4px">${Object.entries(byCur).map(([c, v]) => `<span class="small num muted">${money(v, c)}</span>`).join('') || '<span class="small muted">아직 기록이 없어요</span>'}</div>
-        <div class="small muted" style="margin-top:2px">${trip.members.length > 1 ? `1인 ${krw(totalKrw / trip.members.length)} · ` : ''}예산 상한 없음${missing ? ' · 환율이 없는 항목은 원화에 포함되지 않았어요' : ''}</div>
+        ${missing ? '<div class="small muted" style="margin-top:2px">환율이 없는 항목은 원화에 포함되지 않았어요</div>' : ''}
         ${catTotal ? `<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:12px;gap:2px">${Object.entries(cats).map(([c, v]) => `<i style="width:${v / catTotal * 100}%;background:${EXPENSE_CATS[c] || '#888'}"></i>`).join('')}</div>
-        <div class="row" style="flex-wrap:wrap;gap:6px 12px;margin-top:8px">${Object.entries(cats).map(([c, v]) => `<span class="tiny row" style="gap:5px"><i style="width:9px;height:9px;border-radius:3px;background:${EXPENSE_CATS[c] || '#888'};display:inline-block"></i>${esc(c)} <span class="num muted">${krw(v)}</span></span>`).join('')}</div>` : ''}</section>
+        <div class="row" style="flex-wrap:wrap;gap:6px 12px;margin-top:8px">${Object.entries(cats).map(([c, v]) => `<span class="tiny row" style="gap:5px">${dot(c)}${esc(c)} <span class="num muted">${krw(v)}</span></span>`).join('')}</div>` : ''}</section>
+      ${rateLine()}
+      ${calendar(trip, list)}
+      ${detail(list)}
+    </div>
+    <button class="fab" data-action="add" aria-label="지출 추가" title="지출 추가">${ic('plus', 'lg')}</button>`;
+  },
 
-      <section class="card flat"><b class="small">당일 환율 (1 외화 = ₩)</b><div class="tiny muted" style="margin:2px 0 8px">인터넷이 될 때 확인해서 적어 두세요. 지출을 기록할 때 이 환율이 같이 저장돼요. (${md(today)} 기준)</div>
-        <div class="grid2">${['CAD', 'USD'].map((c) => `<div class="field"><label class="lbl" for="rate-${c}">${c}</label><input class="inp num" id="rate-${c}" data-change="rate" data-cur="${c}" inputmode="decimal" value="${rateOf(c) || ''}" placeholder="예: 1000"></div>`).join('')}</div></section>
-
-      <section class="card"><b class="small">지출 추가</b>
-        <form data-form="add" class="stack" style="gap:8px;margin-top:8px">
-          <div class="grid2"><div class="field"><label class="lbl" for="ex-a">금액</label><input class="inp num" id="ex-a" name="amount" inputmode="decimal" placeholder="예: 18.5" required></div>
-            <div class="field"><label class="lbl" for="ex-u">통화</label><select class="inp" id="ex-u" name="cur">${CURRENCIES.map((c) => `<option ${c === formCur ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
-          <div class="grid2"><div class="field"><label class="lbl" for="ex-c">분류</label><select class="inp" id="ex-c" name="cat">${Object.keys(EXPENSE_CATS).map((c) => `<option>${c}</option>`).join('')}</select></div>
-            <div class="field"><label class="lbl" for="ex-b">결제한 사람</label><select class="inp" id="ex-b" name="by">${trip.members.map((m) => `<option>${esc(m.name)}</option>`).join('')}</select></div></div>
-          <div class="field"><label class="lbl" for="ex-m">메모</label><input class="inp" id="ex-m" name="memo" placeholder="예: Japadog"></div>
-          <button class="btn" type="submit">${ic('plus', 'sm')}기록</button></form></section>
-
-      ${dates.map((d) => { const day = list.filter((e) => e.date === d);
-        return `<div class="sec-t"><h3>${md(d)}(${dow(d)})</h3></div>
-        <section class="card" style="padding:4px 14px">${[...day].reverse().map((e) => `<div class="ex"><i style="width:10px;height:10px;border-radius:3px;background:${EXPENSE_CATS[e.cat] || '#888'};flex:none"></i>
-          <div class="grow"><b class="small">${esc(e.memo)}</b><div class="tiny muted">${esc(e.cat)} · ${esc(e.by)} 결제${e.rate ? ` · 환율 ${e.rate}` : ' · 환율 없음'}</div></div>
-          <div style="text-align:right"><b class="num small">${money(e.amount, e.cur)}</b>${e.rate && e.cur !== 'KRW' ? `<div class="tiny muted num">${krw(e.amount * e.rate)}</div>` : ''}</div>
-          <button class="xbtn" data-action="remove" data-id="${e.id}" aria-label="삭제">${ic('x', 'sm')}</button></div>`).join('')}</section>`; }).join('')}
-    </div>`;
+  mount() {
+    refreshRates().then((changed) => { if (changed && location.hash === '#/expense') nav.rerender(); });
   },
 
   actions: {
-    async remove(el) { await store.remove('expenses', el.dataset.id); toast('삭제했어요'); nav.rerender(); },
+    add() { openForm(null); },
+    edit(el) { openForm(el.dataset.id); },
+    pick(el) { pick(el.dataset.date); nav.rerender(); },
+    month(el) {
+      const [y, m] = month.split('-').map(Number), t = new Date(y, m - 1 + Number(el.dataset.step), 1);
+      const next = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+      const trip = store.trip(), today = getNow().date;
+      // 달을 넘기면 그 달의 오늘 → 여행 첫날 → 1일 순으로 골라요
+      pick(today.startsWith(next) ? today : trip.start.startsWith(next) ? trip.start : `${next}-01`);
+      nav.rerender();
+    },
+    rates() { openRates(); },
+    async refresh() {
+      const result = await refreshRates({ force: true });
+      toast(result ? '환율을 새로 받았어요' : '환율을 받지 못했어요. 인터넷을 확인해 주세요');
+      if (result && location.hash === '#/expense') nav.rerender();
+    },
   },
   changes: {
-    async rate(el) {
-      const v = parseFloat(el.value);
-      if (el.value.trim() && !(v > 0)) { toast('환율을 숫자로 입력해 주세요'); return; }
-      await store.setSetting('rate:' + el.dataset.cur, v > 0 ? v : 0); toast(v > 0 ? `${el.dataset.cur} 환율 ${v} 로 저장했어요` : '환율을 비웠어요');
-    },
-  },
-  forms: {
-    async add(form) {
-      const f = formValues(form);
-      const amount = parseFloat(String(f.amount).replace(/,/g, ''));
-      if (!(amount > 0)) { toast('금액을 숫자로 입력해 주세요'); return; }
-      formCur = f.cur;
-      const rate = rateOf(f.cur);
-      await store.save('expenses', { tripId: store.trip().id, date: getNow().date, cat: f.cat, memo: f.memo.trim() || '메모 없음', amount, cur: f.cur, rate, by: f.by });
-      toast(rate || f.cur === 'KRW' ? `${money(amount, f.cur)} 기록했어요` : `${money(amount, f.cur)} 기록 · 환율을 적으면 원화로 보여요`); nav.rerender();
-    },
+    area(el) { ui.filter.expense = el.value; nav.rerender(); },
   },
 };

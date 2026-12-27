@@ -2,10 +2,13 @@
 import { store } from '../store.js';
 import { ic } from '../icons.js';
 import { KIND_ICON, getNow, tripPhase } from '../config.js';
-import { dayPlans, toggleDone } from '../lib/plans.js';
+import { dayPlans, tripPlans, toggleDone } from '../lib/plans.js';
 import { navButtons } from '../lib/links.js';
 import { esc, md, dow } from '../utils.js';
 import { nav } from '../nav.js';
+import { missionBlock, missionActions } from '../components/missionBlock.js';
+import { missionsOf } from '../lib/missions.js';
+import { dayImage, showPicture } from '../components/splash.js';
 import { toast, ui } from '../ui.js';
 
 const TILES = [['transport', 'train', '교통'], ['stay', 'bed', '숙소'], ['checklist', 'check', '체크리스트'], ['expense', 'wallet', '지출'],
@@ -17,21 +20,22 @@ function hero(trip, phase, plans) {
   const done = plans.filter((p) => p.done).length;
   const members = `<div class="avatars">${trip.members.map((m) => `<span style="background:${m.color}" title="${esc(m.name)}">${esc([...m.name][0] || '')}</span>`).join('')}</div>`;
   const dates = `${trip.start.replaceAll('-', '.')} – ${trip.end.replaceAll('-', '.')}`;
+  const pic = `<img class="hpic" src="img/splash/${dayImage()}.jpg" alt="그림 크게 보기" role="button" tabindex="0" data-action="picture">`; // 날짜에 맞는 그림
   if (phase.state === 'before') {
-    return `<section class="hero"><div class="eb">${ic('pin', 'sm')}출발까지</div><div class="num" style="font:400 56px/1.05 var(--f-disp);margin-top:4px">D-${phase.dday}</div>
-      <h2 style="font-size:24px">${esc(trip.name)}</h2><div class="small" style="opacity:.9">${dates} · ${esc(trip.cities)}</div>
-      <div class="row sp" style="margin-top:12px">${members}<span class="tiny" style="opacity:.9">일정 ${plans.length}곳</span></div></section>`;
+    return `<section class="hero htop"><div class="grow"><div class="eb">${ic('pin', 'sm')}출발까지</div><div class="num" style="font:400 56px/1.05 var(--f-disp);margin-top:4px">D-${phase.dday}</div>
+      <h2>${esc(trip.name)}</h2><div class="small" style="opacity:.9">${dates} · ${esc(trip.cities)}</div>
+      <div class="row sp" style="margin-top:12px">${members}<span class="tiny" style="opacity:.9">일정 ${plans.length}곳</span></div></div>${pic}</section>`;
   }
   const label = phase.state === 'during' ? `여행 중 · Day ${phase.dayNo || '-'} / ${trip.days.length}` : '여행을 마쳤어요';
-  return `<section class="hero"><div class="eb">${ic('pin', 'sm')}${label}</div><h2>${esc(trip.name)}</h2><div class="small" style="opacity:.9">${dates}</div>
-    <div class="row sp" style="margin-top:12px">${members}<span class="tiny" style="opacity:.9">다녀온 곳 ${done} / ${plans.length}</span></div>
-    <div class="bar"><i style="width:${plans.length ? done / plans.length * 100 : 0}%"></i></div></section>`;
+  return `<section class="hero htop"><div class="grow"><div class="eb">${ic('pin', 'sm')}${label}</div><h2>${esc(trip.name)}</h2><div class="small" style="opacity:.9">${dates}</div>
+    <div class="row sp" style="margin-top:12px">${members}<span class="tiny" style="opacity:.9;text-align:right">다녀온 곳<br><b class="num">${done} / ${plans.length}</b></span></div>
+    <div class="bar"><i style="width:${plans.length ? done / plans.length * 100 : 0}%"></i></div></div>${pic}</section>`;
 }
 
 // ---- 여행 전 ----
 function before(trip) {
   const ck = store.all('checklist'), left = ck.filter((c) => !c.done), done = ck.length - left.length;
-  const need = store.all('plans').filter((p) => p.res === 'need' && !p.done).sort((a, b) => a.day - b.day || a.order - b.order);
+  const need = tripPlans().filter((p) => p.res === 'need' && !p.done).sort((a, b) => a.day - b.day || a.order - b.order);
   const d1 = dayPlans(trip.days[0].n).slice(0, 4);
   const dayOf = (p) => trip.days.find((d) => d.n === p.day);
   return `
@@ -51,7 +55,6 @@ function during(trip, phase) {
   const info = trip.days.find((d) => d.n === phase.dayNo);
   if (!info) return `<section class="card"><b>오늘은 일정이 없는 날이에요</b></section>`;
   const todo = dayPlans(info.n).filter((p) => !p.done), cur = todo[0], next = todo.slice(1, 3);
-  const goal = (kind, icon, label, text, doneFlag) => text ? `<button class="goal ${doneFlag ? 'done' : ''}" data-action="goal" data-kind="${kind}" aria-pressed="${!!doneFlag}"><span class="gbox">${ic('tick', 'sm')}</span><span class="gtx"><span class="glabel">${ic(icon, 'sm')} ${label}</span>${esc(text)}</span></button>` : '';
   return `
     <section class="card">
       <div class="tiny muted" style="margin-bottom:6px">Day ${info.n} · ${esc(info.city)} · ${esc(info.title)}</div>
@@ -62,19 +65,19 @@ function during(trip, phase) {
         ${next.length ? `<hr class="dash"><div class="tiny muted" style="margin-bottom:2px">이어서</div>${next.map((n) => `<div class="nextrow"><span class="ibox gray" style="width:30px;height:30px;border-radius:10px">${ic(KIND_ICON[n.kind] || 'pin', 'sm')}</span><div class="grow"><b class="small">${esc(n.name)}</b><div class="tiny muted">${esc(n.time || n.memo || '')}</div></div></div>`).join('')}` : ''}`
       : `<div class="row"><span class="ibox">${ic('tick')}</span><div><b>오늘 일정을 모두 마쳤어요</b><div class="small muted">내일 계획을 살펴볼까요?</div></div></div>`}
     </section>
-    ${info.photo || info.celebrate ? `<section class="card"><b class="small">오늘 잊지 말기</b>${goal('photo', 'camera', '오늘의 사진', info.photo, info.photoDone)}${goal('celebrate', 'heart', '기념', info.celebrate, info.celebrateDone)}</section>` : ''}
+    ${missionsOf(info).length ? `<section class="card">${missionBlock(info)}</section>` : ''}
     ${info.note ? `<div class="card flat small">${esc(info.note)}</div>` : ''}`;
 }
 
 // ---- 여행 뒤 ----
-const after = () => `<section class="card"><div class="row"><span class="ibox">${ic('heart')}</span><div class="grow"><b>다녀왔어요</b><div class="small muted">일기와 사진을 정리하고, 추억 영상을 만들어 보세요.</div></div></div>
+const after = () => `<section class="card"><div class="row"><span class="ibox">${ic('heart')}</span><div class="grow"><b>다녀왔어요</b><div class="small muted">일기와 사진을 정리해 보세요.</div></div></div>
   <button class="btn block" data-go="journal" style="margin-top:12px">${ic('book', 'sm')}여행 기록 열기</button></section>`;
 
 export default {
   id: 'home', tab: 'home',
 
   async render() {
-    const trip = store.trip(), phase = tripPhase(trip), plans = store.all('plans');
+    const trip = store.trip(), phase = tripPhase(trip), plans = tripPlans();
     const now = getNow();
     return `<div class="stack">
       <div class="row sp"><div><div class="tiny muted">${md(now.date)}(${dow(now.date)})</div><div class="small">${phase.state === 'before' ? '출발 준비 중' : phase.state === 'during' ? '여행 중' : '여행 끝'}</div></div><span class="pill brand">${ic('wifioff', 'sm')}오프라인 사용 가능</span></div>
@@ -89,11 +92,7 @@ export default {
   actions: {
     async done(el) { await toggleDone(el.dataset.id); toast('다녀온 곳에 체크했어요'); nav.rerender(); },
     'open-day'(el) { ui.day = Number(el.dataset.n); nav.go('timeline'); },
-    async goal(el) {
-      const trip = store.trip(), phase = tripPhase(trip), day = trip.days.find((x) => x.n === phase.dayNo);
-      if (!day) return;
-      const key = el.dataset.kind === 'photo' ? 'photoDone' : 'celebrateDone';
-      day[key] = !day[key]; await store.save('trips', trip); nav.rerender();
-    },
+    picture(el) { showPicture(el.getAttribute('src')); },
+    ...missionActions,
   },
 };

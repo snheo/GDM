@@ -16,6 +16,25 @@ export const store = {
       await store.fillFromSeed();
       await store.setSetting('seeded', 1);
     }
+    await store.fillMapLink();
+    await store.fillExtra();
+  },
+
+  // 때가 되면 나타나는 메뉴의 내용: 내 PC 전용 파일에서 설정에 옮겨 적어요. 다른 폰에는 데이터 가져오기로 가요.
+  async fillExtra() {
+    if (location.protocol === 'https:') return; // 배포본에는 파일이 없어요
+    try {
+      const { EXTRA } = await import(`./private-extra.js?t=${Date.now()}`);
+      if (store.setting('extra')?.ver !== EXTRA.ver) await store.setSetting('extra', EXTRA);
+    } catch { /* 파일이 없으면 그대로 */ }
+  },
+
+  // 지도 링크는 나중에 생긴 항목이라, 이미 채워 둔 내 PC 데이터에는 한 번 옮겨 적어요. (배포본에는 데이터 파일이 없어요)
+  async fillMapLink() {
+    const trip = mem.trips?.[0];
+    if (!trip || trip.mapLink !== undefined || location.protocol === 'https:') return;
+    const link = (await loadSeed())?.trips?.find((t) => t.id === trip.id)?.mapLink;
+    if (link) await store.save('trips', { ...trip, mapLink: link });
   },
 
   async reload() {

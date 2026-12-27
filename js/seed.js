@@ -6,7 +6,7 @@
 // private-seed.js 는 개인 여행 정보가 들어 있어서 배포본에는 절대 넣지 않아요. (배포폴더만들기.bat 이 빼줘요)
 export async function loadSeed() {
   try {
-    const mod = await import('./private-seed.js');
+    const mod = await import(`./private-seed.js?t=${Date.now()}`); // 고친 내용이 바로 읽히게
     return mod.buildPrivateSeed();
   } catch {
     return null;

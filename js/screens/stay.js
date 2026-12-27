@@ -1,11 +1,9 @@
-// 숙소 화면: 숙소가 여러 곳이면 칩으로 고르고, 체크인/체크아웃, 위치, 정보(복사 버튼), 수정, 추가
+// 숙소 화면: 숙소가 여러 곳이면 칩으로 고르고, 숙소명(누르면 구글 지도)·주소, 체크인/체크아웃, 정보(복사 버튼), 수정, 추가
 import { store } from '../store.js';
 import { ic } from '../icons.js';
-import { pinMap } from '../map/mapview.js';
-import { canUseGmaps, showMap } from '../map/gmap.js';
-import { mapKeyNote, openMapKey } from '../components/mapKey.js';
-import { navButtons } from '../lib/links.js';
+import { placeLink } from '../lib/links.js';
 import { header } from '../components/header.js';
+import { fab } from '../components/fab.js';
 import { sheet, toast, ui } from '../ui.js';
 import { nav } from '../nav.js';
 import { getNow } from '../config.js';
@@ -27,7 +25,7 @@ function openForm(s) {
       ${f('name', '숙소 이름', v.name)}${f('city', '도시', v.city)}
       <div class="grid2">${f('ciD', '체크인 날짜', ci.d, 'date')}${f('ciT', '체크인 시각', ci.t, 'time')}</div>
       <div class="grid2">${f('coD', '체크아웃 날짜', co.d, 'date')}${f('coT', '체크아웃 시각', co.t, 'time')}</div>
-      ${f('address', '주소', v.address)}${f('phone', '전화', v.phone)}${f('wifi', 'Wi-Fi', v.wifi)}${f('breakfast', '조식', v.breakfast)}${f('ref', '예약번호', v.ref)}${f('note', '메모', v.note)}${f('q', '길 안내 검색어', v.q)}
+      ${f('address', '주소', v.address)}${f('phone', '전화', v.phone)}${f('wifi', 'Wi-Fi', v.wifi)}${f('breakfast', '조식', v.breakfast)}${f('ref', '예약번호', v.ref)}${f('note', '메모', v.note)}${f('q', '지도 검색어 (비우면 주소로 찾아요)', v.q)}
       <button class="btn block" type="submit">저장</button>
       ${isNew ? '' : `<button class="btn danger block" type="button" data-action="delete">${ic('trash', 'sm')}<span id="del-label">숙소 삭제</span></button>`}</form>`, {
     forms: { async save(form) {
@@ -49,35 +47,29 @@ export default {
 
   async render() {
     const list = sorted();
-    const addBtn = `<button class="act" data-action="add">${ic('plus', 'sm')}추가</button>`;
-    if (!list.length) return `${header('숙소', { right: addBtn })}<div class="card flat small muted" style="text-align:center;padding:24px">아직 숙소가 없어요. 추가 버튼으로 적어 보세요.</div>`;
+    if (!list.length) return `${header('숙소')}<div class="card flat small muted" style="text-align:center;padding:24px">아직 숙소가 없어요. 오른쪽 아래 + 로 적어 보세요.</div>${fab('숙소 추가')}`;
     // 처음 열 때: 오늘 머무는 숙소 → 없으면 첫 숙소
     if (!sel || !list.some((x) => x.id === sel)) {
       const today = getNow().date;
       sel = (list.find((x) => splitDT(x.checkIn).d <= today && today < splitDT(x.checkOut).d) || list[0]).id;
     }
     const s = list.find((x) => x.id === sel), ci = splitDT(s.checkIn), co = splitDT(s.checkOut);
-    const rows = [['주소', s.address, true], ['전화', s.phone, true], ['조식', s.breakfast], ['Wi-Fi', s.wifi, true], ['예약번호', s.ref, true]].filter((r) => r[1]);
-    return `${header('숙소', { right: addBtn })}<div class="stack">
+    const rows = [['전화', s.phone, true], ['조식', s.breakfast], ['Wi-Fi', s.wifi, true], ['예약번호', s.ref, true]].filter((r) => r[1]);
+    return `${header('숙소')}<div class="stack" style="padding-bottom:64px">
       ${list.length > 1 ? `<div class="chips">${list.map((x) => `<button class="chip" data-action="pick" data-id="${x.id}" aria-current="${x.id === sel}">${esc(x.city || x.name)}</button>`).join('')}</div>` : ''}
-      <section class="card"><div class="row"><span class="ibox">${ic('bed')}</span><div class="grow"><b style="font-size:16px">${esc(s.name)}</b><div class="tiny muted">${esc(s.note || '')}</div></div>${s.nights ? `<span class="pill">${s.nights}박</span>` : ''}</div></section>
+      <section class="card"><div class="row" style="align-items:flex-start"><span class="ibox">${ic('bed')}</span><div class="grow" style="min-width:0">
+        <a class="stayname" href="${placeLink(s.q || s.address || s.name)}" target="_blank" rel="noopener" title="구글 지도에서 보기">${esc(s.name)} ${ic('pin', 'sm')}</a>
+        ${s.address ? `<div class="small" style="overflow-wrap:anywhere">${esc(s.address)} ${copyBtn(s.address)}</div>` : ''}
+        ${s.note ? `<div class="tiny muted">${esc(s.note)}</div>` : ''}</div>${s.nights ? `<span class="pill">${s.nights}박</span>` : ''}</div></section>
       <div class="grid2">
         <div class="card"><div class="tiny muted">체크인</div><div class="big num">${esc(ci.t)}</div><div class="tiny muted">${ci.d ? `${md(ci.d)}(${dow(ci.d)})` : ''}</div></div>
         <div class="card"><div class="tiny muted">체크아웃</div><div class="big num">${esc(co.t)}</div><div class="tiny muted">${co.d ? `${md(co.d)}(${dow(co.d)})` : ''}</div></div></div>
-      ${s.lat == null ? '' : canUseGmaps() ? '<div class="mapbox gmap low" data-gmap></div>' : `<div class="mapbox">${pinMap(100, 100, '숙소 주변 지도 (예시)')}<span class="maptag">숙소 위치 · 예시 지도</span></div>${mapKeyNote()}`}
-      <div class="row" style="gap:8px;flex-wrap:wrap">${navButtons(s.q || s.address)}</div>
-      <section class="card"><dl class="kv">${rows.map(([k, v, c]) => `<dt>${k}</dt><dd ${k === '전화' || k === 'Wi-Fi' || k === '예약번호' ? 'class="mono"' : ''}>${esc(v)} ${c ? copyBtn(v) : ''}</dd>`).join('')}</dl>
-        <button class="btn sm line" data-action="edit" style="margin-top:10px">${ic('pen', 'sm')}정보 수정</button></section>
-      <button class="btn line block" data-go="vault">${ic('folder', 'sm')}예약 보관함 열기</button></div>`;
-  },
-
-  mount(el) {
-    const slot = el.querySelector('[data-gmap]');
-    if (slot) showMap(slot, { view: `stay-${sel}`, stays: [store.byId('stays', sel)] });
+      <section class="card">${rows.length ? `<dl class="kv" style="margin-bottom:10px">${rows.map(([k, v, c]) => `<dt>${k}</dt><dd ${k === '전화' || k === 'Wi-Fi' || k === '예약번호' ? 'class="mono"' : ''}>${esc(v)} ${c ? copyBtn(v) : ''}</dd>`).join('')}</dl>` : ''}
+        <button class="btn sm line" data-action="edit">${ic('pen', 'sm')}정보 수정</button></section>
+      <button class="btn line block" data-go="vault">${ic('folder', 'sm')}보관함 열기</button></div>${fab('숙소 추가')}`;
   },
 
   actions: {
-    gkey() { openMapKey(); },
     pick(el) { sel = el.dataset.id; nav.rerender(); },
     add() { openForm(null); },
     edit() { openForm(store.byId('stays', sel)); },

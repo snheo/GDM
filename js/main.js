@@ -4,7 +4,10 @@ import { start } from './router.js';
 import { initSheet } from './ui.js';
 import { initUiState, isOutdated } from './lib/uistate.js';
 import { nav } from './nav.js';
+import { showSplash } from './components/splash.js';
 import { getNow } from './config.js';
+import { extraOpen } from './lib/extra.js';
+import { renderTabbar } from './components/tabbar.js';
 
 function applyTheme() {
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch { /* 저장소를 못 쓰는 환경 */ }
@@ -40,7 +43,19 @@ async function boot() {
     return;
   }
   initUiState();
+  showSplash();
   start();
+
+  // 앱을 켜 둔 채로 때가 되면 하단 메뉴를 바로 바꿔요. (쓰던 글이 지워지지 않게 화면은 더보기만 다시 그려요)
+  let extraShown = !!extraOpen();
+  const watchExtra = () => {
+    if (!!extraOpen() === extraShown) return;
+    extraShown = !extraShown;
+    const here = location.hash.replace(/^#\/?/, '') || 'home';
+    if (here === 'more') nav.rerender(); else renderTabbar(here);
+  };
+  setInterval(watchExtra, 15000);
+  document.addEventListener('visibilitychange', watchExtra);
   registerOffline();
 
   // 폰은 앱을 내려놓아도 화면이 남아 있다가 그대로 다시 열려요.

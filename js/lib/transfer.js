@@ -2,6 +2,7 @@
 //  - 테이블별 선택, 첨부 파일별 선택, 한 파일 또는 테이블마다 따로 저장
 //  - 모든 파일은 비밀번호로 암호화 (lib/crypto.js)
 //  - 민감 항목(보관함에서 "민감" 표시한 것)은 기본 제외
+import { keepTickets } from './tickets.js';
 import { db } from '../db.js';
 import { store } from '../store.js';
 import { DATA_VERSION, TABLE_LABELS } from '../config.js';
@@ -76,7 +77,8 @@ export async function applyPackage(payload, { tables, fileIds, mode }) {
     if (mode === 'replace') {
       const keepSeeded = t === 'settings' ? store.all('settings').filter((r) => r.key === 'seeded') : [];
       await db.clear(t);
-      const rows = [...incoming.filter((r) => !(t === 'settings' && r.key === 'seeded')), ...keepSeeded];
+      let rows = [...incoming.filter((r) => !(t === 'settings' && r.key === 'seeded')), ...keepSeeded];
+      if (t === 'transports') rows = keepTickets(store.all(t), rows); // 이 기기에서 붙인 티켓은 남겨요
       await db.putMany(t, rows);
       summary.replaced += incoming.length;
     } else {

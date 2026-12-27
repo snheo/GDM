@@ -4,6 +4,7 @@ import { delegate } from './ui.js';
 import { nav } from './nav.js';
 import { esc } from './utils.js';
 import { store } from './store.js';
+import { extraOpen } from './lib/extra.js';
 import { renderTabbar } from './components/tabbar.js';
 import { renderSide } from './components/side.js';
 
@@ -13,7 +14,7 @@ let token = 0;      // 느린 화면이 늦게 도착해 덮어쓰는 일을 막
 
 const routeId = () => {
   const id = location.hash.replace(/^#\/?/, '');
-  const known = SCREENS[id] ? id : 'home';
+  const known = SCREENS[id] && (id !== 'extra' || extraOpen()) ? id : 'home'; // 아직 때가 아닌 메뉴는 주소로도 못 들어가요
   // 여행 데이터가 아직 없으면 (가져오기·계획 입력 화면만 빼고) 처음 화면을 보여줘요
   if (!store.trip() && !['sync', 'welcome', 'plan'].includes(known)) return 'welcome';
   return known;
@@ -26,6 +27,7 @@ export async function render() {
   const el = document.getElementById('screen');
   const keep = lastId === id ? el.scrollTop : 0; // 같은 화면을 다시 그릴 땐 스크롤 위치 유지
 
+  if (lastId !== id) nav.prev = lastId; // 뒤로가기 버튼이 어디로 갈지 정할 때 써요
   current?.unmount?.();
   let html;
   try { html = await screen.render(); }
@@ -36,7 +38,7 @@ export async function render() {
   el.innerHTML = html;
   el.scrollTop = keep;
   screen.mount?.(el);
-  renderTabbar(screen.tab || 'more');
+  renderTabbar(id);
   renderSide(id);
 }
 

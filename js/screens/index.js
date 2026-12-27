@@ -13,12 +13,15 @@ import plan from './plan.js';
 import sync from './sync.js';
 import more from './more.js';
 import welcome from './welcome.js';
+import settings from './settings.js';
+import mission from './mission.js';
+import extra from './extra.js';
 
-export const SCREENS = { home, timeline, map, transport, stay, vault, checklist, expense, weather, journal, plan, sync, more, welcome };
+export const SCREENS = { home, timeline, map, transport, stay, vault, checklist, expense, weather, journal, plan, sync, more, welcome, settings, mission, extra };
 
 // 데스크톱 왼쪽 패널에 보이는 화면 바로가기 목록 [id, 이름, 아이콘]
 export const SCREEN_LIST = [
   ['home', '홈', 'home'], ['timeline', '일정 타임라인', 'cal'], ['map', '지도', 'map'], ['transport', '교통', 'train'],
-  ['stay', '숙소', 'bed'], ['vault', '예약 보관함', 'folder'], ['checklist', '체크리스트', 'check'], ['expense', '지출 기록', 'wallet'],
-  ['weather', '날씨', 'sun'], ['journal', '여행 기록', 'book'], ['plan', '여행 계획 입력', 'plus'], ['sync', '데이터 관리', 'sync'],
+  ['stay', '숙소', 'bed'], ['vault', '보관함', 'folder'], ['checklist', '체크리스트', 'check'], ['expense', '지출 기록', 'wallet'],
+  ['weather', '날씨', 'sun'], ['journal', '여행 기록', 'book'], ['plan', '여행 계획 입력', 'plus'], ['sync', '데이터 관리', 'sync'], ['settings', '설정', 'gear'], ['mission', '미션', 'flag'],
 ];

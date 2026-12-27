@@ -38,6 +38,12 @@ export function regionIndexAt(regions, date, time, transports, stays) {
   return time < arrive ? from : to;
 }
 
+// 그 날짜·시각에 있는 지역 이름 (여행 기간이 아니면 '')
+export function regionNameAt(regions, date, time, transports, stays) {
+  const i = regionIndexAt(regions, date, time, transports, stays) ?? regions.findIndex((r) => r.days.some((d) => d.date === date));
+  return regions[i]?.name || '';
+}
+
 // 지금 보는 날짜가 들어 있는 지역 번호. 마지막에 고른 지역에 그 날짜가 있으면 그대로 두고,
 // 아니면 (옮겨 가는 날은) 도착하는 쪽 지역이에요.
 export function regionIndex(regions, dayN, picked) {

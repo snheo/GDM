@@ -7,6 +7,9 @@ import { nav } from '../nav.js';
 import { addPlan, dayPlans } from '../lib/plans.js';
 import { parseLine, parseText } from '../lib/parse.js';
 import { esc, addDays, md, dow, formValues } from '../utils.js';
+import { openRangePicker, rangeText } from '../components/rangePicker.js';
+import { setRange } from '../lib/tripdays.js';
+import { initUiState } from '../lib/uistate.js';
 
 const COLORS = ['#E0A030', '#4C8EF0', '#C0558A', '#2A9D8F', '#8E6BD8', '#E76F51'];
 const SAMPLE = `Day 3
@@ -46,9 +49,9 @@ export default {
       <section class="card"><b class="small">기본 정보</b>
         <form data-form="trip" class="stack" style="gap:8px;margin-top:8px">
           <div class="field"><label class="lbl" for="tp-n">여행 이름</label><input class="inp" id="tp-n" name="name" value="${esc(trip.name)}"></div>
-          <div class="grid2"><div class="field"><label class="lbl" for="tp-s">출발일</label><input class="inp" id="tp-s" name="start" type="date" value="${trip.start}"></div>
-            <div class="field"><label class="lbl" for="tp-e">귀국일 (일수로 계산)</label><input class="inp" id="tp-e" value="${trip.end}" disabled></div></div>
-          <div class="field"><label class="lbl" for="tp-c">여행 도시</label><input class="inp" id="tp-c" name="cities" value="${esc(trip.cities)}"></div>
+          <div class="field"><span class="lbl">날짜</span><input type="hidden" name="start" value="${trip.start}"><input type="hidden" name="end" value="${trip.end}">
+            <button class="inp row" type="button" data-action="range" aria-haspopup="dialog" style="gap:8px;text-align:left">${ic('cal', 'sm')}<span class="grow num">${rangeText(trip.start, trip.end)}</span>${ic('chev', 'sm')}</button></div>
+          <div class="field"><label class="lbl" for="tp-c">여행지</label><input class="inp" id="tp-c" name="cities" value="${esc(trip.cities)}"></div>
           <div class="field"><label class="lbl" for="tp-m">함께하는 사람 (쉼표로)</label><input class="inp" id="tp-m" name="members" value="${esc(trip.members.map((m) => m.name).join(', '))}"></div>
           <button class="btn" type="submit">기본 정보 저장</button></form></section>
 
@@ -72,11 +75,17 @@ export default {
   actions: {
     sample() { document.getElementById('pt').value = SAMPLE; },
     day(el) { openDayForm(Number(el.dataset.n)); },
+    range(el) {
+      const form = el.closest('form');
+      openRangePicker({ start: form.elements.start.value, end: form.elements.end.value, onApply(start, end) {
+        form.elements.start.value = start; form.elements.end.value = end;
+        form.requestSubmit(); // 적어 둔 다른 기본 정보도 함께 저장해요
+      } });
+    },
     async 'add-day'() {
-      const trip = store.trip(), last = trip.days[trip.days.length - 1];
-      trip.days.push({ n: last.n + 1, date: addDays(last.date, 1), city: last.city, title: '새로운 하루', wx: 'sun', hi: 0, lo: 0, note: '' });
-      trip.end = trip.days[trip.days.length - 1].date;
-      await store.save('trips', trip); toast(`Day ${last.n + 1} 을 추가했어요`); nav.rerender();
+      const trip = store.trip();
+      setRange(trip, trip.start, addDays(trip.end, 1));
+      await store.save('trips', trip); toast(`Day ${trip.days.length} 을 추가했어요`); nav.rerender();
     },
   },
 
@@ -86,8 +95,11 @@ export default {
       trip.name = f.name.trim() || trip.name; trip.cities = f.cities.trim();
       const names = f.members.split(',').map((s) => s.trim()).filter(Boolean);
       if (names.length) trip.members = names.map((n, i) => ({ name: n, color: trip.members.find((m) => m.name === n)?.color || COLORS[i % COLORS.length] }));
-      if (f.start && f.start !== trip.start) { trip.start = f.start; trip.days.forEach((d) => { d.date = addDays(f.start, d.n - 1); }); trip.end = trip.days[trip.days.length - 1].date; }
-      await store.save('trips', trip); toast('기본 정보를 저장했어요'); nav.rerender();
+      const moved = f.start !== trip.start || f.end !== trip.end;
+      if (moved) setRange(trip, f.start, f.end);
+      await store.save('trips', trip);
+      if (moved) initUiState(); // 보고 있던 날짜를 새 기간에 맞춰요
+      toast('기본 정보를 저장했어요'); nav.rerender();
     },
     async quick(form) {
       const f = formValues(form), p = parseLine(f.text);

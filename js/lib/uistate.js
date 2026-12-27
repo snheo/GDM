@@ -24,5 +24,6 @@ export function initUiState() {
   const phase = tripPhase(trip);
   ui.day = phase.dayNo || 1;
   ui.region = regionNow(trip); // null 이면 일정 화면이 날짜에 맞춰 정해요
+  ui.jregion = ui.region;
   ui.jdate = trip.days.some((d) => d.date === today) ? today : trip.days[0].date;
 }

@@ -47,17 +47,16 @@ export const RES = [
   { key: 'check', label: '확인 필요' },
 ];
 export const STARS = [
-  { key: '',     label: '보통' },
-  { key: 'must', label: '꼭 (★)' },
-  { key: 'opt',  label: '여유 있으면 (☆)' },
+  { key: '',     label: '해당 없음' },
+  { key: 'must', label: '필수 (★)' },
 ];
 
 // 내보내기/가져오기 대상 테이블과 한글 이름 (files 는 따로 "첨부 파일"로 다뤄요)
 export const TABLE_LABELS = {
-  trips: '여행 정보', plans: '일정', transports: '교통', stays: '숙소', vault: '예약 보관함',
-  checklist: '체크리스트', expenses: '지출', journal: '일기', photos: '사진 목록', settings: '설정',
+  trips: '여행 정보', plans: '일정', transports: '교통', stays: '숙소', vault: '보관함',
+  checklist: '체크리스트', expenses: '지출', journal: '일기', photos: '사진·동영상 목록', settings: '설정',
 };
 export const EXPORTABLE = Object.keys(TABLE_LABELS);
 
-export const EXPENSE_CATS = { 교통: '#2F6FDE', 식비: '#E0912B', 쇼핑: '#C0558A', 관광: '#0B9A8E', 기타: '#7B8A8D' };
+export const EXPENSE_CATS = { 교통: '#2F6FDE', 식비: '#E0912B', 관광: '#0B9A8E', 쇼핑: '#C0558A', 기타: '#7B8A8D' };
 export const CURRENCIES = ['CAD', 'USD', 'KRW'];

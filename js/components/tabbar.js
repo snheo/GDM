@@ -1,16 +1,11 @@
-// 아래쪽 탭바 (홈 / 일정 / 지도 / 보관함 / 더보기)
+// 아래쪽 탭바. 아이콘만 보여주고, 칸 구성은 설정에서 바꿔요. (lib/tabs.js)
 import { ic } from '../icons.js';
+import { shownTabs, menuItem } from '../lib/tabs.js';
 
-const TABS = [
-  ['home', '홈', 'home'],
-  ['timeline', '일정', 'cal'],
-  ['map', '지도', 'map'],
-  ['vault', '보관함', 'folder'],
-  ['more', '더보기', 'grid'],
-];
-
-export function renderTabbar(active) {
-  document.getElementById('tabbar').innerHTML = TABS
-    .map(([id, label, icon]) => `<button data-go="${id}" aria-current="${id === active}">${ic(icon)}${label}</button>`)
+export function renderTabbar(screenId) {
+  const tabs = [...shownTabs().map(menuItem), ['more', '더보기', 'grid']];
+  const active = tabs.some(([id]) => id === screenId) ? screenId : 'more';
+  document.getElementById('tabbar').innerHTML = tabs
+    .map(([id, label, icon]) => `<button data-go="${id}" aria-label="${label}" title="${label}" aria-current="${id === active}">${ic(icon)}</button>`)
     .join('');
 }

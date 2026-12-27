@@ -7,13 +7,13 @@ import { esc, formValues } from '../utils.js';
 
 const DEMO_KEY_URL = 'https://mapsplatform.google.com/maps-demo-key/';
 
-// 지도 아래에 붙는 안내. 화면의 actions 에 gkey() { openMapKey(); } 를 연결해요.
+// 지도 아래에 붙는 안내. 키를 넣고 바꾸는 곳은 설정 화면 한 곳이에요.
 export function mapKeyNote() {
-  const btn = (label) => `<button class="btn sm" data-action="gkey" style="margin-top:8px">${label}</button>`;
-  if (!mapsKey()) return `<div class="card flat small">지금은 대략 위치를 그린 예시 그림이에요. 구글 지도 키를 넣으면 진짜 구글 지도 위에 일정을 올려요.<br>${btn('구글 지도 키 넣기')}</div>`;
-  if (mapsProblem() === 'key') return `<div class="card flat small">${ic('alert', 'sm')} 구글이 지도 키를 받아 주지 않아 예시 그림으로 보여요. 키를 확인해 주세요.<br>${btn('지도 키 바꾸기')}</div>`;
+  const go = '<button class="btn sm" data-go="settings" style="margin-top:8px">설정으로 가기</button>';
+  if (!mapsKey()) return `<div class="card flat small">지금은 대략 위치를 그린 예시 그림이에요. 설정에서 구글 지도 키를 넣으면 진짜 구글 지도 위에 일정을 올려요.<br>${go}</div>`;
+  if (mapsProblem() === 'key') return `<div class="card flat small">${ic('alert', 'sm')} 구글이 지도 키를 받아 주지 않아 예시 그림으로 보여요. 설정에서 키를 확인해 주세요.<br>${go}</div>`;
   if (mapsProblem() === 'net') return `<div class="card flat small">${ic('wifioff', 'sm')} 인터넷이 안 돼서 예시 그림으로 보여요. 연결되면 구글 지도로 돌아와요.</div>`;
-  return `<div style="text-align:right"><button class="btn sm line" data-action="gkey">지도 키 바꾸기</button></div>`;
+  return '';
 }
 
 export function openMapKey() {

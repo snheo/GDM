@@ -52,7 +52,8 @@ export default {
         <div class="row sp" style="margin-top:10px"><b class="small">테이블 선택</b><span><button class="btn sm line" data-action="sel" data-name="xt" data-v="1">모두</button> <button class="btn sm line" data-action="sel" data-name="xt" data-v="0">해제</button></span></div>
         ${EXPORTABLE.map((t) => `<label class="optrow"><input type="checkbox" name="xt" value="${t}" checked><span class="grow">${TABLE_LABELS[t]}</span><span class="tiny muted num">${store.all(t).length}개</span></label>`).join('')}
         <div class="row sp" style="margin-top:12px"><b class="small">첨부 파일 선택</b>${files.length ? `<span><button class="btn sm line" data-action="sel" data-name="xf" data-v="1">모두</button> <button class="btn sm line" data-action="sel" data-name="xf" data-v="0">해제</button></span>` : ''}</div>
-        ${files.length ? files.map((f) => `<label class="optrow"><input type="checkbox" name="xf" value="${f.id}" checked><span class="grow">${esc(f.name)}</span><span class="tiny muted num">${fmtBytes(f.size)}</span></label>`).join('') : '<div class="tiny muted" style="padding:6px 0">보관함·기록에 올린 PDF·사진이 여기에 나타나요.</div>'}
+        ${files.some((f) => f.type.startsWith('video/')) ? '<div class="tiny muted">동영상은 용량이 커서 빼 두었어요. 필요하면 골라 주세요.</div>' : ''}
+        ${files.length ? files.map((f) => `<label class="optrow"><input type="checkbox" name="xf" value="${f.id}" ${f.type.startsWith('video/') ? '' : 'checked'}><span class="grow">${esc(f.name)}</span><span class="tiny muted num">${fmtBytes(f.size)}</span></label>`).join('') : '<div class="tiny muted" style="padding:6px 0">보관함·기록에 올린 PDF·사진이 여기에 나타나요.</div>'}
         <div class="stack" style="gap:8px;margin-top:12px">
           <label class="check"><input type="checkbox" id="xsens"><span>민감 항목도 포함 <span class="muted">(여권 정보 등, 기본은 제외)</span></span></label>
           <label class="check"><input type="checkbox" id="xsplit"><span>테이블마다 따로 파일로 저장</span></label></div>

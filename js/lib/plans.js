@@ -5,6 +5,8 @@ import { store } from '../store.js';
 import { uid } from '../utils.js';
 
 export const dayPlans = (day) => store.all('plans').filter((p) => p.day === day).sort((a, b) => a.order - b.order);
+// 여행 기간 안의 일정만 (기간을 줄여 숨긴 날은 빼요)
+export const tripPlans = () => store.all('plans').filter((p) => p.day <= store.trip().days.length);
 export const dayInfo = (n) => store.trip().days.find((d) => d.n === n);
 
 // 배열 순서대로 order 를 0,1,2... 로 다시 매겨 저장해요

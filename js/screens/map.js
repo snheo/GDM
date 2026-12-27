@@ -2,11 +2,12 @@
 // 구글 지도 키가 있으면 구글 지도 위에 레이어(다른 날, 숙소)를 겹쳐 볼 수 있고, 없으면 예시 그림이에요.
 // 애니메이션 코드는 map/simulation.js 에 있고, 일정 타임라인(지도 연동)도 같은 것을 써요.
 import { store } from '../store.js';
+import { ic } from '../icons.js';
 import { mapPoints, dayInfo } from '../lib/plans.js';
 import { mapSVG } from '../map/mapview.js';
 import { canUseGmaps, showMap, layerColor } from '../map/gmap.js';
 import { createSimulator, simControls } from '../map/simulation.js';
-import { mapKeyNote, openMapKey } from '../components/mapKey.js';
+import { mapKeyNote } from '../components/mapKey.js';
 import { navButtons } from '../lib/links.js';
 import { keepChipPosition } from '../lib/chipbar.js';
 import { regionDays, pickRegion } from '../components/regionDays.js';
@@ -18,9 +19,14 @@ import { esc, md } from '../utils.js';
 const sim = createSimulator();
 let pts = [];
 
-// 겹쳐 볼 수 있는 날: 고른 지역의 다른 날들 (지역 정보가 없으면 전체)
+// 겹쳐 볼 수 있는 날: 고른 지역의 다른 날들 ("전체"거나 지역 정보가 없으면 모든 날)
 const otherDays = (dates) => dates.filter((d) => d.n !== ui.day && mapPoints(d.n).some((p) => p.lat != null));
-let dates = [], city = ''; // 고른 지역의 날짜들과 이름
+let dates = [], city = ''; // 고른 지역의 날짜들과 이름 ("전체"면 이름은 '')
+
+// 제목과 지역 드롭다운 사이의 링크. 구글 지도 앱이 있으면 앱으로 열려요. 링크가 없으면 넣는 곳(설정)으로.
+const linkButton = (trip) => trip.mapLink
+  ? `<a class="hbtn" href="${esc(trip.mapLink)}" target="_blank" rel="noopener" aria-label="구글 지도 링크 열기" title="구글 지도 링크 열기">${ic('link')}</a>`
+  : `<button class="hbtn" data-go="settings" aria-label="지도 링크 넣기" title="설정에서 지도 링크 넣기">${ic('link')}</button>`;
 
 export default {
   id: 'map', tab: 'map',
@@ -29,7 +35,7 @@ export default {
     const trip = store.trip(), info = dayInfo(ui.day);
     pts = mapPoints(ui.day);
     const region = regionDays(trip, ui.day, { chipsId: 'map-days' });
-    const head = header('지도', { back: null, right: region.select }), chips = region.chips;
+    const head = header('지도', { right: `${linkButton(trip)}${region.select}` }), chips = region.chips;
     dates = region.dates; city = region.name;
     if (pts.length < 2) {
       return `${head}<div class="stack">${chips}<div class="card flat" style="text-align:center;padding:26px 14px"><b>지도에 그릴 장소가 부족해요</b><div class="small muted" style="margin-top:4px">${esc(info.title)}에 위치가 있는 장소가 2곳 이상 필요해요.</div></div></div>`;
@@ -64,14 +70,18 @@ export default {
       sel: (shown.find((p) => p.id === ui.sel) || shown[0]).id,
       extras: otherDays(dates).filter((d) => ui.layers.includes(d.n))
         .map((d) => ({ day: d.n, label: `Day ${d.n} · ${md(d.date)}`, points: mapPoints(d.n).filter((p) => p.lat != null) })),
-      stays: ui.stayLayer ? store.all('stays').filter((s) => s.lat != null && (!city || s.city === city)) : [], // 고른 지역의 숙소만
+      stays: ui.stayLayer ? store.all('stays').filter((s) => s.lat != null && (!city || s.city === city)) : [], // 고른 지역의 숙소만 ("전체"면 모두)
       onPick: (id) => { ui.sel = id; nav.rerender(); },
     }).then((surface) => { if (surface && slot.isConnected) sim.init(el, shown, { surface }); });
   },
   unmount() { sim.stop(); },
 
   changes: {
-    region(el) { if (pickRegion(Number(el.value))) sim.reset(); nav.rerender(); },
+    region(el) {
+      const n = pickRegion(el.value, ui.day);
+      if (n !== ui.day) { ui.day = n; ui.sel = null; sim.reset(); }
+      nav.rerender();
+    },
   },
 
   actions: {
@@ -82,7 +92,6 @@ export default {
       nav.rerender();
     },
     'layer-stays'() { ui.stayLayer = !ui.stayLayer; nav.rerender(); },
-    gkey() { openMapKey(); },
     'pick-marker'(el) { ui.sel = el.dataset.id; nav.rerender(); },
     play() { sim.toggle(); },
   },
