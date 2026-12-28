@@ -76,7 +76,7 @@ export default {
     const trip = store.trip(), phase = tripPhase(trip), plans = tripPlans();
     const now = getNow();
     return `<div class="stack">
-      <div class="row sp"><div><div class="tiny muted">${md(now.date)}(${dow(now.date)})</div><div class="small">${phase.state === 'before' ? '출발 준비 중' : phase.state === 'during' ? '여행 중' : '여행 끝'}</div></div><span class="pill brand">${ic('wifioff', 'sm')}오프라인 사용 가능</span></div>
+      <div class="row sp"><div><div class="tiny muted">${md(now.date)}(${dow(now.date)})</div><div class="small">${phase.state === 'before' ? '출발 준비 중' : phase.state === 'during' ? '여행 중' : '여행 끝'}</div></div><div class="row" style="gap:8px">${trip.mapLink ? `<a class="hbtn" href="${esc(trip.mapLink)}" target="_blank" rel="noopener" aria-label="구글 지도 링크 열기" title="구글 지도 링크 열기">${ic('link')}</a>` : ''}<span class="pill brand">${ic('wifioff', 'sm')}오프라인 사용 가능</span></div></div>
       ${hero(trip, phase, plans)}
       ${phase.state === 'before' ? before(trip) : phase.state === 'during' ? during(trip, phase) : after()}
       ${tiles()}

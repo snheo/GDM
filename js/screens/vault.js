@@ -21,8 +21,8 @@ const blobUrl = (blob) => { const u = URL.createObjectURL(blob); urls.push(u); r
 let cache = new Map(); // fileId → 파일. 누르자마자 열 수 있게 화면을 그릴 때 읽어 둬요
 
 const current = () => history.state?.folder || ''; // 열어 둔 폴더. 빈 글자면 맨 위
-const folderNames = () => [...new Set([...(store.setting('vaultFolders') || []), ...store.all('vault').map((v) => v.folder).filter(Boolean)])]
-  .sort((a, b) => a.localeCompare(b, 'ko'));
+// 순서는 만든 순서대로 (내 PC 보관함에서 옮긴 폴더는 그 번호 순)
+const folderNames = () => [...new Set([...(store.setting('vaultFolders') || []), ...store.all('vault').map((v) => v.folder).filter(Boolean)])];
 const inArea = (area) => (v) => !area.name || !v.area || v.area === area.name; // 지역 표시가 없는 항목은 어느 지역에서나 보여요
 const shortDate = (ts) => { if (!ts) return ''; const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()}`; };
 window.addEventListener('popstate', () => { if (location.hash === '#/vault') nav.rerender(); });
@@ -64,7 +64,7 @@ function openFolder(old) {
       const name = formValues(form).name.trim();
       if (!name) { toast('폴더 이름을 입력해 주세요'); return; }
       if (name !== old && folderNames().includes(name)) { toast('같은 이름의 폴더가 있어요'); return; }
-      await store.setSetting('vaultFolders', [...folderNames().filter((n) => n !== old), name]);
+      await store.setSetting('vaultFolders', old ? folderNames().map((n) => (n === old ? name : n)) : [...folderNames(), name]);
       if (old && name !== old) await moveAll(old, name);
       sheet.close(); toast(old ? '바꿨어요' : '폴더를 만들었어요'); nav.rerender();
     } },

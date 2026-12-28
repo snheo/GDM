@@ -19,6 +19,7 @@ export const store = {
     await store.fillLaterFields();
     await store.applyNewSchedule();
     await store.fillRecs();
+    await store.fillVault();
     await store.fillExtra();
   },
 
@@ -36,6 +37,42 @@ export const store = {
     await db.putMany('recs', rows);
     await store.reload();
     await store.setSetting('recsRev', seed.recsRev);
+  },
+
+  // 보관함 폴더와 파일(private-vault.js + private-files/)을 옮겨 적어요. 내 PC 에서만 해요.
+  // 처음에는 이미 있던 항목을 모두 '기타' 폴더에 담아요. 그 뒤로는 내가 옮긴 자리를 건드리지 않고 새 파일만 더해요.
+  // 폴더만 옮긴 줄은 고친 시각을 그대로 둬야 다음 일정 갱신 때 '직접 고친 줄'로 여기지 않아요.
+  async fillVault() {
+    if (location.protocol === 'https:') return;
+    const seed = await loadSeed();
+    if (!seed?.vaultRev || !store.trip() || store.setting('vaultRev') === seed.vaultRev) return;
+    const first = !store.setting('vaultRev');
+    const attached = new Map((await db.getAll('files')).map((f) => [f.id, f.name]));
+    const folderOf = new Map(seed.vaultFiles.map((f) => [f.name, f.folder]));
+    if (first) {
+      for (const v of mem.vault) await db.put('vault', { ...v, folder: folderOf.get(attached.get(v.fileId)) || '기타' });
+    }
+    const added = new Set(store.setting('vaultAdded') || []); // 한 번 넣은 파일은 지워도 다시 넣지 않아요
+    const have = new Set(mem.vault.map((v) => attached.get(v.fileId)).filter(Boolean));
+    let failed = false;
+    for (const f of seed.vaultFiles) {
+      if (added.has(f.key)) continue;
+      if (!have.has(f.name)) {
+        const res = await fetch(f.path, { cache: 'no-store' }).catch(() => null);
+        if (!res?.ok) { failed = true; continue; }
+        const blob = new Blob([await res.arrayBuffer()], { type: f.type });
+        const now = Date.now();
+        await db.put('files', { id: `vff-${f.key}`, name: f.name, type: f.type, size: blob.size, blob, updatedAt: now });
+        await db.put('vault', { id: `vf-${f.key}`, tripId: store.trip().id, kind: f.type === 'application/pdf' ? 'pdf' : 'img', title: f.name.replace(/\.[^.]+$/, ''),
+          tag: '', body: '', sensitive: false, fileId: `vff-${f.key}`, area: '', folder: f.folder, updatedAt: now });
+      }
+      added.add(f.key);
+    }
+    await store.reload();
+    const mine = first ? [] : (store.setting('vaultFolders') || []);
+    await store.setSetting('vaultFolders', [...new Set([...mine, ...seed.vaultFolders])]);
+    await store.setSetting('vaultAdded', [...added]);
+    if (!failed) await store.setSetting('vaultRev', seed.vaultRev);
   },
 
   // 때가 되면 나타나는 메뉴의 내용: 앱에 함께 들어 있는 파일에서 설정에 옮겨 적어요.
@@ -81,7 +118,6 @@ export const store = {
 
     const now = Date.now();
     const keys = { plans: (r) => `${r.day}|${r.seedName || r.name}`, transports: (r) => `${r.date}|${r.title}`, stays: (r) => r.name, vault: (r) => r.title, checklist: (r) => r.text };
-    const folders = store.setting('vaultFolders') || [];
     for (const [table, keyFn] of Object.entries(keys)) {
       const old = mem[table];
       // 처음 채울 때 생긴 줄은 모두 시각이 같아요. 그 시각이 아니면 직접 적거나 고친 줄이에요.
@@ -93,13 +129,13 @@ export const store = {
       const used = new Set();
       const rows = seed[table].map((f) => {
         const mine = byKey.get(keyFn(f));
-        if (!mine) return { ...f, ...(table === 'vault' && folders.includes(f.tag) ? { folder: f.tag } : {}), updatedAt: now };
+        if (!mine) return { ...f, updatedAt: now };
         used.add(mine.id);
         if (table === 'checklist') return { ...f, id: mine.id, done: touched(mine) ? mine.done : mine.done || f.done, updatedAt: now };
         if (touched(mine)) return table === 'plans' ? { ...mine, order: f.order } : mine;
         return { ...f, id: mine.id, ...(mine.folder !== undefined ? { folder: mine.folder } : {}), updatedAt: now };
       });
-      const extra = old.filter((r) => !used.has(r.id) && touched(r))
+      const extra = old.filter((r) => !used.has(r.id) && (touched(r) || r.fileId))
         .map((r, i) => (table === 'plans' ? { ...r, order: 100 + i } : r));
       await db.clear(table);
       await db.putMany(table, [...rows, ...extra]);
@@ -140,6 +176,7 @@ export const store = {
     await store.reload();
     const filled = await store.fillFromSeed();
     await store.setSetting('seeded', 1);
+    await store.fillVault();
     return filled;
   },
 
