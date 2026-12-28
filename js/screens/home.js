@@ -35,16 +35,12 @@ function hero(trip, phase, plans) {
 // ---- 여행 전 ----
 function before(trip) {
   const ck = store.all('checklist'), left = ck.filter((c) => !c.done), done = ck.length - left.length;
-  const need = tripPlans().filter((p) => p.res === 'need' && !p.done).sort((a, b) => a.day - b.day || a.order - b.order);
   const d1 = dayPlans(trip.days[0].n).slice(0, 4);
-  const dayOf = (p) => trip.days.find((d) => d.n === p.day);
   return `
     <button class="card" data-go="checklist"><div class="row sp"><b>출발 전 체크리스트</b><span class="small muted num">${done} / ${ck.length}</span></div>
       <div class="bar" style="margin:8px 0"><i style="width:${ck.length ? done / ck.length * 100 : 0}%"></i></div>
       ${left.slice(0, 3).map((c) => `<div class="small" style="padding:3px 0">${ic('alert', 'sm')} ${esc(c.text)}</div>`).join('')}
       ${left.length > 3 ? `<div class="tiny muted" style="margin-top:2px">외 ${left.length - 3}개</div>` : ''}</button>
-    ${need.length ? `<section class="card"><div class="row sp"><b>예약해야 해요</b><span class="pill bad">${need.length}건</span></div>
-      ${need.map((p) => { const d = dayOf(p); return `<div class="nextrow"><span class="ibox gray" style="width:30px;height:30px;border-radius:10px">${ic(KIND_ICON[p.kind] || 'pin', 'sm')}</span><div class="grow"><b class="small">${esc(p.name)}</b><div class="tiny muted">${md(d.date)}(${dow(d.date)}) ${esc(p.time || '')}</div></div></div>`; }).join('')}</section>` : ''}
     <section class="card"><div class="row sp"><b>첫날 미리보기</b><button class="btn sm soft" data-action="open-day" data-n="${trip.days[0].n}">일정 보기</button></div>
       <div class="tiny muted" style="margin:2px 0 4px">${md(trip.days[0].date)}(${dow(trip.days[0].date)}) · ${esc(trip.days[0].city)} · ${esc(trip.days[0].title)}</div>
       ${d1.map((p) => `<div class="nextrow"><span class="ibox gray" style="width:30px;height:30px;border-radius:10px">${ic(KIND_ICON[p.kind] || 'pin', 'sm')}</span><div class="grow"><b class="small">${esc(p.name)}</b><div class="tiny muted">${esc(p.time || '')}</div></div></div>`).join('')}</section>`;

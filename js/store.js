@@ -67,8 +67,8 @@ export const store = {
     }
   },
 
-  // 내 PC 전용 데이터의 일정이 새 판(rev)이 되면 일정·보관함·체크리스트만 한 번 바꿔요.
-  // 지출·기록·첨부·교통·숙소는 그대로이고, 직접 적거나 고친 줄은 남겨요. (배포본에는 데이터 파일이 없어요)
+  // 내 PC 전용 데이터의 일정이 새 판(rev)이 되면 일정·교통·숙소·보관함·체크리스트를 한 번 바꿔요.
+  // 지출·기록·첨부는 그대로이고, 직접 적거나 고친 줄(티켓을 붙인 교통 포함)은 남겨요. (배포본에는 데이터 파일이 없어요)
   async applyNewSchedule() {
     const trip = mem.trips?.[0];
     if (!trip || location.protocol === 'https:') return;
@@ -76,11 +76,12 @@ export const store = {
     const freshTrip = seed?.trips?.find((t) => t.id === trip.id);
     if (!seed?.rev || !freshTrip || store.setting('seedRev') === seed.rev) return;
     try {
-      localStorage.setItem('gdm-schedule-backup', JSON.stringify({ at: Date.now(), days: trip.days, plans: mem.plans, vault: mem.vault, checklist: mem.checklist }));
+      localStorage.setItem('gdm-schedule-backup', JSON.stringify({ at: Date.now(), days: trip.days, plans: mem.plans, transports: mem.transports, stays: mem.stays, vault: mem.vault, checklist: mem.checklist }));
     } catch { /* 저장 공간이 없어도 계속해요 */ }
 
     const now = Date.now();
-    const keys = { plans: (r) => `${r.day}|${r.seedName || r.name}`, vault: (r) => r.title, checklist: (r) => r.text };
+    const keys = { plans: (r) => `${r.day}|${r.seedName || r.name}`, transports: (r) => `${r.date}|${r.title}`, stays: (r) => r.name, vault: (r) => r.title, checklist: (r) => r.text };
+    const folders = store.setting('vaultFolders') || [];
     for (const [table, keyFn] of Object.entries(keys)) {
       const old = mem[table];
       // 처음 채울 때 생긴 줄은 모두 시각이 같아요. 그 시각이 아니면 직접 적거나 고친 줄이에요.
@@ -92,11 +93,11 @@ export const store = {
       const used = new Set();
       const rows = seed[table].map((f) => {
         const mine = byKey.get(keyFn(f));
-        if (!mine) return { ...f, updatedAt: now };
+        if (!mine) return { ...f, ...(table === 'vault' && folders.includes(f.tag) ? { folder: f.tag } : {}), updatedAt: now };
         used.add(mine.id);
-        if (table === 'checklist') return { ...f, id: mine.id, done: mine.done, updatedAt: now };
+        if (table === 'checklist') return { ...f, id: mine.id, done: touched(mine) ? mine.done : mine.done || f.done, updatedAt: now };
         if (touched(mine)) return table === 'plans' ? { ...mine, order: f.order } : mine;
-        return { ...f, id: mine.id, updatedAt: now };
+        return { ...f, id: mine.id, ...(mine.folder !== undefined ? { folder: mine.folder } : {}), updatedAt: now };
       });
       const extra = old.filter((r) => !used.has(r.id) && touched(r))
         .map((r, i) => (table === 'plans' ? { ...r, order: 100 + i } : r));
