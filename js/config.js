@@ -54,7 +54,7 @@ export const STARS = [
 // 내보내기/가져오기 대상 테이블과 한글 이름 (files 는 따로 "첨부 파일"로 다뤄요)
 export const TABLE_LABELS = {
   trips: '여행 정보', plans: '일정', transports: '교통', stays: '숙소', vault: '보관함',
-  checklist: '체크리스트', expenses: '지출', journal: '일기', photos: '사진·동영상 목록', recs: '추천', settings: '설정',
+  checklist: '체크리스트', expenses: '지출', journal: '여행 기록', photos: '사진·동영상 목록', recs: '추천', settings: '설정',
 };
 export const EXPORTABLE = Object.keys(TABLE_LABELS);
 

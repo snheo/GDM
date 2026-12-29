@@ -40,6 +40,7 @@ const ICONS = {
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   locate: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
   chev: '<path d="m9 6 6 6-6 6"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>',
   play: '<path d="M7 4v16l13-8z"/>',
   pause: '<path d="M7 4h4v16H7zM13 4h4v16h-4z"/>',
   food: '<path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7a2 2 0 0 1-2 2M8 3v7M17 21V3c-2 1-3 4-3 8h3"/>',

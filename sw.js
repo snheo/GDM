@@ -1,18 +1,26 @@
 // 오프라인용 서비스 워커. 한 번 열어 두면 인터넷이 없어도 앱이 열리게 파일을 폰에 저장해 둬요.
 // 아래 VERSION 과 FILES 의 자리표시 글자는 배포폴더만들기.bat 이 배포용 sw.js 를 만들 때 진짜 값으로 바꿔요.
 // (내 PC 에서 http://localhost 로 쓸 때는 이 파일이 등록되지 않아요.)
-const VERSION = '20261228-230535';
+const VERSION = '20261229-124353';
 const CACHE = 'gdm-app-' + VERSION;
 const FONT_CACHE = 'gdm-fonts';
 const FILES = [
   "./",
   "./css/base.css",
   "./css/components.css",
+  "./css/game.css",
   "./css/screens.css",
   "./css/tokens.css",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./img/game/baby.webp",
+  "./img/game/bear.webp",
+  "./img/game/live.webp",
+  "./img/game/old.webp",
+  "./img/game/rabbit.webp",
+  "./img/game/wedding.webp",
+  "./img/game/work.webp",
   "./img/splash/aaday.jpg",
   "./img/splash/aurora.jpg",
   "./img/splash/basketball.jpg",
@@ -25,6 +33,7 @@ const FILES = [
   "./img/splash/warner.jpg",
   "./img/splash/wedding.jpg",
   "./index.html",
+  "./js/aaday-board.js",
   "./js/components/columnFilter.js",
   "./js/components/expenseTable.js",
   "./js/components/fab.js",
@@ -39,6 +48,7 @@ const FILES = [
   "./js/components/side.js",
   "./js/components/splash.js",
   "./js/components/tabbar.js",
+  "./js/components/videoMaker.js",
   "./js/config.js",
   "./js/db.js",
   "./js/extra-content.js",
@@ -48,6 +58,7 @@ const FILES = [
   "./js/lib/expense.js",
   "./js/lib/extra.js",
   "./js/lib/image.js",
+  "./js/lib/journal.js",
   "./js/lib/links.js",
   "./js/lib/missions.js",
   "./js/lib/nights.js",
@@ -62,6 +73,7 @@ const FILES = [
   "./js/lib/transfer.js",
   "./js/lib/tripdays.js",
   "./js/lib/uistate.js",
+  "./js/lib/video.js",
   "./js/lib/weather.js",
   "./js/main.js",
   "./js/map/gmap.js",

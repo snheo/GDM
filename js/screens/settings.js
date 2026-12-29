@@ -1,4 +1,4 @@
-// 설정: 하단 메뉴바의 앞 4칸을 고르고 순서를 정해요(마지막 칸 더보기는 고정). 구글 지도 키·지도 링크, 데이터 초기화도 여기서 해요.
+// 설정: 하단 메뉴바의 앞 4칸을 고르고 순서를 정해요(마지막 칸 더보기는 고정). 구글 지도 키·지도 링크, 관리자 로그인, 데이터 초기화도 여기서 해요.
 import { ic } from '../icons.js';
 import { header } from '../components/header.js';
 import { store } from '../store.js';
@@ -8,8 +8,25 @@ import { esc, formValues } from '../utils.js';
 import { openMapKey } from '../components/mapKey.js';
 import { mapsKey, mapsProblem } from '../map/gmap.js';
 import { nav } from '../nav.js';
-import { openEarly } from '../lib/extra.js';
+import { openEarly, extraMode, setExtraMode } from '../lib/extra.js';
+import { segment } from '../components/segment.js';
 import { MENU_ITEMS, DEFAULT_TABS, barTabs, setBarTabs, menuItem, extraItem } from '../lib/tabs.js';
+
+// 관리자 로그인: 때가 되면 나타나는 메뉴를 직접 켜고 끄는 곳. 이 화면을 벗어나면 다시 잠겨요.
+// (앱 코드에 적힌 비밀번호라서, 실수로 누르는 것을 막는 정도예요)
+const ADMIN_PASSWORD = '1234';
+let admin = false;
+
+function adminSection() {
+  const x = store.setting('extra'), mode = extraMode();
+  const state = !admin ? '로그인하면 켜고 끌 수 있어요'
+    : mode === 'on' ? '지금 켜 두었어요' : mode === 'off' ? '꺼 두었어요. 시각이 되어도 안 보여요'
+    : `${x?.at ? x.at.replace('T', ' ') : '정해 둔 시각'} 부터 저절로 켜져요`;
+  return `<section class="card stack" style="gap:10px"><div><b>관리자 로그인</b><div class="tiny muted">${admin ? `${esc(x?.name || '숨김')} 메뉴 · ` : ''}${state}</div></div>
+    ${admin ? '' : `<form data-form="admin" class="row" style="gap:8px"><input class="inp grow" name="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="관리자 비밀번호"><button class="btn sm" type="submit">로그인</button></form>`}
+    <fieldset class="onoff" ${admin ? '' : 'disabled'}>${segment([['auto', '자동'], ['on', '켜기'], ['off', '끄기']], admin ? mode : '')}</fieldset>
+    ${admin ? '<button class="btn sm line" data-action="logout">로그아웃</button>' : ''}</section>`;
+}
 
 // 되돌릴 수 없는 일이라 창에서 한 번 더 확인해요
 async function openReset() {
@@ -46,6 +63,7 @@ export default {
         <div class="row sp"><span class="small">${keyState}</span><button class="btn sm ${hasKey ? 'line' : ''}" data-action="gkey">${hasKey ? '키 바꾸기' : '키 넣기'}</button></div></section>
       <section class="card"><b>지도 링크</b><div class="tiny muted">지도 화면 제목 옆 링크 아이콘이 여는 주소예요. (구글 지도에서 공유한 링크)</div>
         <form data-form="maplink" class="row" style="gap:8px;margin-top:8px"><input class="inp grow" name="url" type="url" value="${esc(store.trip()?.mapLink || '')}" placeholder="https://maps.app.goo.gl/…" aria-label="지도 링크"><button class="btn sm" type="submit">저장</button></form></section>
+      ${adminSection()}
       <section class="card"><div class="row sp"><div><b>데이터 초기화</b><div class="tiny muted">이 기기의 데이터를 모두 지워요</div></div><button class="btn sm danger" data-action="reset">초기화</button></div></section></div>`;
   },
 
@@ -65,12 +83,20 @@ export default {
     });
   },
 
+  unmount() { if (location.hash !== '#/settings') admin = false; },
+
   actions: {
+    mode(el) { if (!admin) return; setExtraMode(el.dataset.v); nav.rerender(); },
+    logout() { admin = false; nav.rerender(); },
     'reset-tabs'() { setBarTabs(DEFAULT_TABS); nav.rerender(); },
     gkey() { openMapKey(); },
     reset() { openReset(); },
   },
   forms: {
+    admin(form) {
+      if (formValues(form).pw !== ADMIN_PASSWORD) { toast('비밀번호가 달라요'); form.reset(); return; }
+      admin = true; nav.rerender();
+    },
     async maplink(form) {
       const url = formValues(form).url.trim(), trip = store.trip();
       if (url && !/^https:\/\//.test(url)) { toast('https:// 로 시작하는 주소를 넣어 주세요'); return; }
