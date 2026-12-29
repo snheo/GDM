@@ -50,6 +50,7 @@ async function run(table, mode, fn) {
 export const db = {
   getAll: (table) => run(table, 'readonly', (s) => wrap(s.getAll())),
   get: (table, id) => run(table, 'readonly', (s) => wrap(s.get(id))),
+  keys: (table) => run(table, 'readonly', (s) => wrap(s.getAllKeys())),
   put: (table, row) => run(table, 'readwrite', (s) => wrap(s.put(row))),
   putMany: (table, rows) => run(table, 'readwrite', async (s) => { rows.forEach((r) => s.put(r)); }),
   delete: (table, id) => run(table, 'readwrite', (s) => wrap(s.delete(id))),

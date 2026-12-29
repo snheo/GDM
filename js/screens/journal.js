@@ -1,4 +1,5 @@
 // 여행 기록: 날짜마다 카드 여러 장. 카드는 제목 · 사진/동영상 · 내용이고, 체크한 것만 동영상에 넣어요.
+import { filmOn } from '../lib/extra.js';
 import { store } from '../store.js';
 import { db } from '../db.js';
 import { ic } from '../icons.js';
@@ -10,10 +11,9 @@ import { keepChipPosition } from '../lib/chipbar.js';
 import { sheet, toast, ui } from '../ui.js';
 import { nav } from '../nav.js';
 import { ensureCards, cardsByDate, mediaOf } from '../lib/journal.js';
-import { shrinkImage } from '../lib/image.js';
+import { shrinkImage, VIDEO_MAX } from '../lib/image.js';
 import { esc, md, dow, uid } from '../utils.js';
 
-const VIDEO_MAX = 100 * 1024 * 1024; // 저장 공간과 내보내기를 생각해 동영상 하나는 100MB 까지
 const PROMPT = '* 최고의 순간, 고마웠던 것, 웃겼던 것, 아쉬웠던 것';
 const urls = [];
 const blobUrl = (b) => { const u = URL.createObjectURL(b); urls.push(u); return u; };
@@ -154,7 +154,8 @@ export default {
     return `${header('여행 기록', { right: region.select })}<div class="stack">
       ${region.chips}
       ${cards.length ? `<div class="tiny muted">체크한 것만 동영상에 들어가요</div>${cards.join('')}` : '<div class="card flat small muted" style="text-align:center;padding:18px">이 날의 기록이 아직 없어요.<br>오른쪽 아래 + 를 눌러 추가해요.</div>'}
-      <button class="btn line block" data-action="video" ${total ? '' : 'disabled'}>${ic('play', 'sm')}동영상 만들기</button>
+      <button class="btn line block" data-action="video" ${total ? '' : 'disabled'}>${ic('play', 'sm')}이 기록들을 이어 붙여 동영상 만들기</button>
+      ${filmOn() ? `<button class="btn block" data-go="film">${ic('film', 'sm')}템플릿으로 여행 영상 만들기</button>` : ''}
     </div>
     ${fab('기록 추가')}`;
   },

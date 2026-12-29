@@ -8,7 +8,7 @@ const textSec = (lines) => Math.min(9, Math.max(3.5, lines.join('').length * 0.1
 
 export const canMakeVideo = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
 
-const TYPES = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+export const TYPES = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 
 // 글을 화면 너비에 맞춰 줄로 나눠요. 띄어쓰기에서 끊고, 긴 낱말은 글자에서 끊어요.
 function wrap(g, text, width) {

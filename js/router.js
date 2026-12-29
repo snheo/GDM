@@ -4,7 +4,7 @@ import { delegate } from './ui.js';
 import { nav } from './nav.js';
 import { esc } from './utils.js';
 import { store } from './store.js';
-import { extraView } from './lib/extra.js';
+import { extraOpen, filmOn, reelOpen } from './lib/extra.js';
 import { renderTabbar } from './components/tabbar.js';
 import { renderSide } from './components/side.js';
 
@@ -14,7 +14,8 @@ let token = 0;      // 느린 화면이 늦게 도착해 덮어쓰는 일을 막
 
 const routeId = () => {
   const id = location.hash.replace(/^#\/?/, '');
-  const known = SCREENS[id] && (id !== 'extra' || extraView()) ? id : 'home'; // 아직 때가 아닌 메뉴는 주소로도 못 들어가요
+  const hidden = (id === 'extra' && !extraOpen()) || (id === 'film' && !filmOn()) || (id === 'reel' && !reelOpen());
+  const known = SCREENS[id] && !hidden ? id : 'home'; // 아직 때가 아니거나 꺼 둔 메뉴는 주소로도 못 들어가요
   // 여행 데이터가 아직 없으면 (가져오기·계획 입력 화면만 빼고) 처음 화면을 보여줘요
   if (!store.trip() && !['sync', 'welcome', 'plan'].includes(known)) return 'welcome';
   return known;

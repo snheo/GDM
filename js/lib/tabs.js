@@ -1,7 +1,7 @@
 // 하단 메뉴바 구성. 앞의 4칸은 설정에서 바꿀 수 있고, 마지막 칸은 항상 "더보기"예요.
 // 기기마다 다르게 쓸 수 있게 이 기기의 localStorage 에만 저장해요.
 
-import { extraOpen } from './extra.js';
+import { extraOpen, filmOn } from './extra.js';
 
 // [화면 id, 이름, 아이콘, 더보기에서 보여줄 설명]
 export const MENU_ITEMS = [
@@ -19,17 +19,22 @@ export const MENU_ITEMS = [
   ['checklist', '체크리스트', 'check', '장소별·날씨별·서류'],
   ['weather', '날씨', 'sun', '실시간과 예보'],
   ['journal', '여행 기록', 'book', '사진·글 기록과 동영상'],
+  ['film', '여행 영상', 'film', '템플릿에 사진과 글을 넣어 영상 만들기'],
   ['sync', '데이터 관리', 'sync', '암호화 내보내기 · 가져오기'],
 ];
+// 지금 고를 수 있는 메뉴. 여행 영상은 관리자 창에서 켰을 때만 나와요
+export const menuList = () => MENU_ITEMS.filter(([id]) => id !== 'film' || filmOn());
 // 때가 되어 나타난 메뉴. 없으면 null
 export const extraItem = () => { const x = extraOpen(); return x ? ['extra', x.name, x.icon, x.slogan] : null; };
-export const menuItem = (id) => (id === 'extra' ? extraItem() : MENU_ITEMS.find((m) => m[0] === id));
+export const menuItem = (id) => (id === 'extra' ? extraItem() : menuList().find((m) => m[0] === id));
 
-export const DEFAULT_TABS = ['home', 'timeline', 'expense', 'vault'];
+export const DEFAULT_TABS = ['home', 'timeline', 'expense', 'journal'];
+// 저장 이름을 바꾸면 모든 기기가 새 기본 구성에서 다시 시작해요
+const KEY = 'tabs2';
 
 export function barTabs() {
   try {
-    const v = JSON.parse(localStorage.getItem('tabs'));
+    const v = JSON.parse(localStorage.getItem(KEY));
     if (Array.isArray(v) && v.length === DEFAULT_TABS.length && new Set(v).size === v.length && v.every(menuItem)) return v;
   } catch { /* 저장소를 못 쓰는 환경 */ }
   return DEFAULT_TABS;
@@ -42,5 +47,5 @@ export function shownTabs() {
 }
 
 export function setBarTabs(ids) {
-  try { localStorage.setItem('tabs', JSON.stringify(ids)); } catch { /* 무시 */ }
+  try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch { /* 무시 */ }
 }

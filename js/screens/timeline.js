@@ -46,7 +46,9 @@ export default {
     const nowId = tripPhase(trip).dayNo === info.n ? nowPlanId(info.n) : null;
     const region = regionDays(trip, info.n, { chipsId: 'tl-days' });
 
-    return `${header('일정 타임라인', { right: region.select })}<div class="stack" style="padding-bottom:64px">
+    const toSummary = `<button class="hbtn" data-go="summary" aria-label="일정 요약" title="일정 요약">${ic('table', 'sm')}</button>`;
+
+    return `${header('일정 타임라인', { right: toSummary + region.select })}<div class="stack" style="padding-bottom:64px">
       ${region.chips}
       ${summary(info)}
 

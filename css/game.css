@@ -1,25 +1,29 @@
-/* AA-Day 보드게임 화면. 보드 안의 색은 밝은/어두운 테마와 상관없이 같아요. */
+/* AA-Day 보드게임 화면. 보드(맵 그림·길·칸)의 색은 밝은/어두운 테마와 상관없이 같아요. */
 .scr.full{overflow:hidden;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 0}
 .game{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .game .hd{padding:6px 14px 8px;min-height:48px;flex:none}
 .game .hd h2{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .game .hd .hbtn[disabled]{opacity:.35}
-.g-view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;background:#1b1f47;touch-action:pan-y}
+.g-view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;background:#1f2150;touch-action:pan-y}
 .g-view::-webkit-scrollbar{display:none}
 .g-size{position:relative;margin:0 auto;overflow:hidden}
-.g-board{position:absolute;left:0;top:0;width:360px;height:1820px;transform-origin:0 0;user-select:none;-webkit-user-select:none}
-.g-bg,.g-path{position:absolute;left:0;top:0;display:block}
-.g-dark{position:absolute;left:0;right:0;top:0;height:720px;background:linear-gradient(to bottom,#0b0f2e 60%,rgba(11,15,46,0));opacity:0;transition:opacity .8s;pointer-events:none}
-.g-path line{stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-dasharray:1 13;opacity:.55}
-.g-path line.on{stroke:#f4b24a;opacity:1;stroke-dasharray:none}
-.cell{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.45);border:3px dashed rgba(255,255,255,.95);color:rgba(80,60,70,.55);font-size:13px}
-.cell.on{background:#fff8e8;border:3px solid #f4b24a;color:#8a5a14;box-shadow:0 2px 6px rgba(90,50,20,.25)}
-.cell.here{box-shadow:0 0 0 7px rgba(255,212,92,.55)}
-.win{fill:#b9c3cf;transition:fill 1s}
-.house.lit .win{fill:#ffd45c}
-.lamp{position:absolute;width:12px;height:12px;margin:-22px 0 0 -6px;border-radius:50%;background:#8c86a8;transition:background .8s,box-shadow .8s}
-.lamp::after{content:'';position:absolute;left:5px;top:11px;width:2px;height:30px;background:#6f6a8c}
-.lamp.on{background:#ffe38a;box-shadow:0 0 14px 7px rgba(255,220,120,.7)}
+.g-board{position:absolute;left:0;top:0;width:360px;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+.g-bg,.g-path{position:absolute;left:0;top:0;display:block;max-width:none;pointer-events:none}
+.g-dark{position:absolute;left:0;right:0;top:0;height:520px;background:linear-gradient(to bottom,#070a22 50%,rgba(7,10,34,0));opacity:0;transition:opacity .8s;pointer-events:none}
+.g-path path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.g-path .edge{stroke:rgba(122,84,52,.45);stroke-width:17}
+.g-path .road{stroke:#f3e2c2;stroke-width:13;opacity:.92}
+.g-path .stones{stroke:#d9bd90;stroke-width:5;stroke-dasharray:1 12}
+.g-path .lit{stroke:#f4a93a;stroke-width:7;opacity:0;transition:opacity .4s}
+.g-path .lit.on{opacity:1}
+.cell{position:absolute;width:var(--cell);height:var(--cell);margin:calc(var(--cell) / -2) 0 0 calc(var(--cell) / -2);border-radius:50%;display:grid;place-items:center;background:rgba(255,253,246,.85);border:3px dashed #b99a72;color:#8a7358;font-size:13px;box-shadow:0 2px 5px rgba(60,35,20,.25)}
+.cell.on{background:#fff3cf;border:3px solid #f4a93a;color:#8a5a14}
+.cell.future.on{box-shadow:0 0 14px 6px rgba(255,214,110,.65)}
+.cell.here{box-shadow:0 0 0 7px rgba(255,212,92,.6)}
+/* 집에서 만나면 창문 불빛이 퍼져요 */
+.house-glow{position:absolute;left:233px;top:1488px;width:150px;height:130px;margin:-65px 0 0 -75px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,110,.75),rgba(255,214,110,0));opacity:0;transition:opacity 1s;pointer-events:none}
+.house-glow.on{opacity:1}
+.twinkle{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff6c9;box-shadow:0 0 6px 2px rgba(255,246,201,.8);pointer-events:none}
 .pc{position:absolute;width:0;height:0;z-index:2}
 .pc[hidden]{display:none}
 .pc-c{position:absolute;left:0;bottom:0;transform:translateX(-50%)}
@@ -38,26 +42,41 @@
 .g-bottom{flex:none;padding:8px 16px 12px;background:var(--surface);border-top:1px solid var(--line)}
 .g-turn{height:24px;line-height:22px;text-align:center;font-weight:700;color:var(--brand)}
 .g-go{min-height:46px;font-size:15px}
-.g-pop{position:absolute;inset:0;z-index:10;display:flex;align-items:flex-start;justify-content:center;padding:64px 20px 20px;background:rgba(10,12,32,.55)}
+.g-pop{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,32,.55)}
 .g-pop[hidden]{display:none}
 .g-card{width:100%;max-width:340px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:20px 18px 16px;border-radius:22px;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.4);text-align:center}
 .g-card>.btn,.g-card form .btn{min-height:46px;flex:none}
-.g-card>.btn.sm{min-height:36px}
 .g-who{font-size:14px;font-weight:700;color:var(--brand)}
 .g-q{font:400 23px/1.45 var(--f-disp);word-break:keep-all;text-wrap:balance;padding:6px 0 10px}
 .g-card textarea.inp{min-height:64px;resize:none}
 .g-end{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .g-end[hidden]{display:none}
 .g-end.mini{left:auto;padding:0;background:none;box-shadow:none}
-.g-end.mini .g-end-text{display:none}
+.g-end.mini .g-end-text,.g-end.mini .g-answer{display:none}
+.g-answer{padding:10px 12px 2px;border-top:1px solid var(--line);text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.g-answer .g-sentence{margin:4px 0 0;font-size:22px}
 .g-end.mini .btn{background:var(--surface)}
 .g-end-text{display:flex;gap:12px;align-items:center}
 .g-end img{height:72px;width:auto;flex:none}
 .g-sentence{font:400 19px/1.4 var(--f-disp);word-break:keep-all;margin-bottom:3px}
+/* 마지막 질문(피날레) */
+.g-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.g-rain i{position:absolute;top:-30px;font-style:normal;font-size:18px;opacity:.9}
+.g-pop.finale{background:radial-gradient(circle at 50% 45%,rgba(72,48,92,.72),rgba(8,9,28,.86))}
+.g-pop.finale .g-card{position:relative;overflow:visible;margin-top:56px;padding:72px 20px 20px;background:linear-gradient(170deg,#3a2c5e,#1d2140 70%);border:2px solid #f5cd6b;box-shadow:0 0 0 5px rgba(245,205,107,.18),0 0 46px 6px rgba(255,214,110,.55),0 18px 50px rgba(0,0,0,.45);color:#fff}
+.g-final-img{position:absolute;left:50%;top:-92px;height:158px;width:auto;transform:translateX(-50%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.g-final-tag{font:400 20px/1.2 var(--f-disp);color:#ffe08a;letter-spacing:.06em;text-shadow:0 0 12px rgba(255,214,110,.75)}
+.g-pop.finale .g-q{font-size:27px;color:#fff6dc;padding:8px 0 14px}
+.g-pop.finale textarea.inp{background:rgba(255,255,255,.96);color:#2a2140;text-align:center}
+.g-pop.finale .btn{background:linear-gradient(180deg,#ffe39a,#f0b843);border:0;color:#4a3208;font-weight:700}
 @media (prefers-reduced-motion:no-preference){
   .pc img{animation:breathe 2.6s ease-in-out infinite}
   .pc-rabbit img{animation-duration:2.2s;animation-delay:.6s}
-  .g-bg .star{animation:twinkle 2.4s ease-in-out infinite}
+  .twinkle{animation:twinkle 2.4s ease-in-out infinite}
+  .g-rain i{animation:fall linear infinite}
+  .g-pop.finale .g-card{animation:glow 2.2s ease-in-out infinite}
 }
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(105vh) rotate(320deg)}}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(245,205,107,.24),0 0 64px 14px rgba(255,214,110,.7),0 18px 50px rgba(0,0,0,.45)}}
 @keyframes breathe{0%,100%{transform:none}45%{transform:scale(.99,1.025)}80%{transform:rotate(1.2deg)}}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.25}}

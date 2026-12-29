@@ -251,5 +251,53 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .vmake canvas,.vmake video{width:auto;max-width:100%;max-height:62%;min-height:0;aspect-ratio:9/16;border-radius:14px;background:#000}
 .vmake .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 .vmake .row{flex-wrap:wrap;justify-content:center}
+.vmake.wide canvas,.vmake.wide video{width:100%;aspect-ratio:16/9}
+/* 여행 영상 */
+.fplay{position:relative;border-radius:16px;overflow:hidden;background:#000;color:#fff}
+.fplay canvas{display:block;width:100%;aspect-ratio:16/9}
+.fbig{position:absolute;inset:0 0 34px;display:grid;place-items:center;width:100%}
+.fbig .ic{width:56px;height:56px;padding:15px;border-radius:99px;background:rgba(0,0,0,.55)}
+.fplay.on .fbig .ic{opacity:0}
+.fbar{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px}
+.fbar input{flex:1;min-width:0;accent-color:#fff}
+.card.fscene{display:flex;align-items:center;gap:12px;padding:10px}
+.fscene canvas{width:112px;aspect-ratio:16/9;border-radius:8px;background:var(--surface2);flex:none}
+.fscene .grow>*{display:block}
+.fscene b{font-size:14px;line-height:1.35}
+.ftext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftext i{color:var(--brand);font-style:normal;font-weight:700}
+.fcanvas{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;position:sticky;top:0;z-index:2}
+.fslot{cursor:pointer;flex-direction:column;gap:2px;border:1px dashed var(--line);color:var(--ink2)}
+.fslot span:not(.playb){font-size:10px;line-height:1.25;padding:0 4px;text-align:center;max-height:38px;overflow:hidden}
+.fslot.has{border:0}
+.fslot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fslot[aria-pressed="true"]{outline:3px solid var(--brand);outline-offset:-3px}
 .jtools{display:flex;gap:2px}
 #screen .stack:has(.jcard){padding-bottom:64px}
+
+/* 설정의 데이터 초기화 카드: 길게 눌러도 글자가 선택되지 않게 */
+#reset-card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 미션에 넣은 사진·동영상 */
+.mrow{border-bottom:1px solid var(--line);padding-bottom:10px}
+.mrow:last-child{border-bottom:0}
+.mrow .ck{border-bottom:0;padding-bottom:6px}
+.mtype.video{color:var(--accent);font-weight:700}
+.mshots{display:flex;flex-wrap:wrap;gap:6px;padding-left:32px}
+.mshot{position:relative;width:84px;height:58px;border-radius:10px;overflow:hidden;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:1.2;text-align:center;color:var(--ink2);padding:0 4px}
+.mshot.add{border:1px dashed var(--ink2);cursor:pointer}
+.mshot.add input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.mshot.add:focus-within{outline:2px solid var(--brand);outline-offset:1px}
+.mshot.busy{opacity:.45;pointer-events:none}
+.mshot video,.mshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mshot i{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:99px;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff}
+.mshot:not(.add) span{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;background:rgba(0,0,0,.6);color:#fff}
+.mbig{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#000}
+.rrow{width:100%;text-align:left;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rrow .grow>span{display:block}
+.cine{position:fixed;inset:0;z-index:90;background:#000;color:#fff;overflow:hidden}
+.cine canvas,.cine p,.cine .cmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.cine p{margin:0;white-space:nowrap}
+.cine .cmenu{display:flex;gap:10px;padding:16px;border-radius:16px;background:rgba(0,0,0,.7);white-space:nowrap}
+.cine .cmenu[hidden]{display:none}
+.cine .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}

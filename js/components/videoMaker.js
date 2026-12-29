@@ -7,7 +7,7 @@ import { cardsByDate, mediaOf } from '../lib/journal.js';
 import { canMakeVideo, makeVideo, roughSeconds } from '../lib/video.js';
 import { download, esc, md, dow } from '../utils.js';
 
-const SONG_ID = 'video-song';
+export const SONG_ID = 'video-song';
 
 async function collect(date) { // date 가 없으면 전체
   const scenes = [];
@@ -56,7 +56,8 @@ export async function openVideoMaker(date) {
         const audio = new (window.AudioContext || window.webkitAudioContext)();
         audio.resume();
         sheet.close();
-        record(picked.scenes, song?.blob || null, audio, range === 'day' ? date : 'all');
+        const scenes = picked.scenes, blob = song?.blob || null;
+        openRecorder({ audio, name: `travel-${range === 'day' ? date : 'all'}`, make: ({ canvas, signal, step }) => makeVideo({ canvas, scenes, song: blob, audio, signal, onProgress: (n, total) => step(`장면 ${n} / ${total}`) }) });
       },
     },
     changes: {
@@ -72,10 +73,11 @@ export async function openVideoMaker(date) {
   draw();
 }
 
-async function record(scenes, song, audio, label) {
+// 만드는 동안과 다 만든 뒤의 화면. make({ canvas, signal, step }) 가 { blob, type, ext, skipped } 를 돌려줘요. wide 는 가로 영상
+export async function openRecorder({ audio, name: base, make, wide = false }) {
   const stop = new AbortController();
   const el = document.createElement('div');
-  el.className = 'vmake';
+  el.className = wide ? 'vmake wide' : 'vmake';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', '동영상 만들기');
   el.innerHTML = `<canvas></canvas><div class="vinfo"><b>만드는 중…</b><div class="small" data-v="step">준비하고 있어요</div><div class="tiny">화면을 켠 채로 이 화면에서 기다려 주세요</div></div><button class="btn line" data-v="close">취소</button>`;
@@ -93,10 +95,9 @@ async function record(scenes, song, audio, label) {
   navigator.wakeLock?.request('screen').then((l) => { if (stop.signal.aborted) l.release(); else lock = l; }).catch(() => {});
 
   try {
-    const out = await makeVideo({ canvas: el.querySelector('canvas'), scenes, song, audio, signal: stop.signal,
-      onProgress: (n, total) => { el.querySelector('[data-v="step"]').textContent = `장면 ${n} / ${total}`; } });
+    const out = await make({ canvas: el.querySelector('canvas'), signal: stop.signal, step: (msg) => { el.querySelector('[data-v="step"]').textContent = msg; } });
     if (!out) return;
-    const name = `travel-${label}.${out.ext}`;
+    const name = `${base}.${out.ext}`;
     url = URL.createObjectURL(out.blob);
     const file = new File([out.blob], name, { type: out.type });
     const canShare = navigator.canShare?.({ files: [file] });
@@ -105,7 +106,7 @@ async function record(scenes, song, audio, label) {
       <div class="row" style="gap:8px">${canShare ? '<button class="btn" data-v="share">공유·사진앱에 저장</button>' : ''}<button class="btn ${canShare ? 'line' : ''}" data-v="save">${ic('download', 'sm')}파일로 저장</button><button class="btn line" data-v="close">닫기</button></div>`;
     el.querySelector('video').addEventListener('loadedmetadata', (e) => { // 저장하기 전에 길이를 확인할 수 있게
       const sec = Math.round(e.target.duration);
-      if (Number.isFinite(sec)) el.querySelector('[data-v="len"]').textContent = `길이 ${sec}초 · `;
+      if (Number.isFinite(sec)) el.querySelector('[data-v="len"]').textContent = `길이 ${sec < 60 ? '' : `${Math.floor(sec / 60)}분 `}${sec % 60}초 · `;
     });
     el.querySelector('[data-v="save"]').addEventListener('click', () => download(out.blob, name));
     el.querySelector('[data-v="share"]')?.addEventListener('click', () => navigator.share({ files: [file] }).catch(() => {}));

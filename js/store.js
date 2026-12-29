@@ -21,6 +21,27 @@ export const store = {
     await store.fillRecs();
     await store.fillVault();
     await store.fillExtra();
+    await store.fillFilm();
+    await store.fillReel();
+  },
+
+  // 내 PC 에만 있는 구성표(private-reel.js)를 설정에 옮겨 적어요. 파일이 없으면 아무 일도 하지 않아요.
+  async fillReel() {
+    if (location.protocol === 'https:') return;
+    try {
+      const { REEL } = await import(`./private-reel.js?t=${Date.now()}`);
+      if (store.setting('reel')?.ver !== REEL.ver) await store.setSetting('reel', REEL);
+    } catch { /* 파일이 없으면 그대로 */ }
+  },
+
+  // 여행 영상의 구성(private-video.js)을 설정에 옮겨 적어요. 내 PC 에만 있는 파일이라, 폰에는 내보내기 파일로 전해져요.
+  // 내가 쓴 글과 올린 사진은 'film:장면이름' 에 따로 있어서 그대로예요.
+  async fillFilm() {
+    if (location.protocol === 'https:') return;
+    try {
+      const { FILM } = await import(`./private-video.js?t=${Date.now()}`);
+      if (store.setting('film')?.ver !== FILM.ver) await store.setSetting('film', FILM);
+    } catch { /* 파일이 없으면 그대로 */ }
   },
 
   // 추천 목록(private-recs.js)이 새로 만들어졌으면 옮겨 적어요. 직접 고치거나 지운 곳은 그대로 둬요.
@@ -177,6 +198,8 @@ export const store = {
     const filled = await store.fillFromSeed();
     await store.setSetting('seeded', 1);
     await store.fillVault();
+    await store.fillFilm();
+    await store.fillReel();
     return filled;
   },
 
