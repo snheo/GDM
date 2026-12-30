@@ -1,5 +1,7 @@
 // 여행 기록으로 동영상 만들기. 휴대폰 안에서만 만들고 어디에도 올리지 않아요.
 // 화면(canvas)에 장면을 차례로 그리면서 그대로 녹화해요. 그래서 만드는 시간은 동영상 길이만큼 걸려요.
+import { fixMp4 } from './mp4.js';
+
 const W = 720, H = 1280, PAD = 64;
 const TITLE_FONT = '"Do Hyeon", "Noto Sans KR", sans-serif';
 const TEXT_FONT = '"Noto Sans KR", sans-serif';
@@ -207,5 +209,5 @@ export async function makeVideo({ canvas, scenes, song, audio, signal, onProgres
   if (signal.aborted) return null;
   await stopped;
   const type = (recorder.mimeType || mimeType || 'video/webm').split(';')[0];
-  return { blob: new Blob(chunks, { type }), type, ext: type === 'video/mp4' ? 'mp4' : 'webm', skipped };
+  return { blob: await fixMp4(new Blob(chunks, { type })), type, ext: type === 'video/mp4' ? 'mp4' : 'webm', skipped };
 }

@@ -1,6 +1,7 @@
 // 여행 영상을 파일로 만들기. 노래를 틀면서 화면을 그대로 녹화해요. 그래서 영상 길이만큼 걸려요. 휴대폰 밖으로 나가지 않아요.
 import { W, H } from './base.js';
 import { TYPES } from '../lib/video.js';
+import { fixMp4 } from '../lib/mp4.js';
 
 const FILM_TYPES = ['video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', ...TYPES];
 
@@ -79,5 +80,5 @@ export async function recordFilm({ canvas, film, song, audio, signal, onProgress
   if (signal.aborted) return null;
   await stopped;
   const type = (recorder.mimeType || mimeType || 'video/webm').split(';')[0];
-  return { blob: new Blob(chunks, { type }), type, ext: type === 'video/mp4' ? 'mp4' : 'webm', skipped: 0 };
+  return { blob: await fixMp4(new Blob(chunks, { type })), type, ext: type === 'video/mp4' ? 'mp4' : 'webm', skipped: 0 };
 }

@@ -3,6 +3,7 @@
 import { db } from '../db.js';
 import { TYPES } from '../lib/video.js';
 import { DRAW, finish, W, H } from './draw.js';
+import { fixMp4 } from '../lib/mp4.js';
 
 export { W, H };
 const keyOf = (q) => `${q.m.f}@${q.m.s}`;
@@ -167,5 +168,5 @@ export async function record({ canvas, show, song, audio, signal, onStep, onTick
   if (signal.aborted) return null;
   await stopped;
   const type = (rec.mimeType || mimeType || 'video/webm').split(';')[0];
-  return { blob: new Blob(chunks, { type }), type, ext: type === 'video/mp4' ? 'mp4' : 'webm', skipped: 0, silent: sound.silent };
+  return { blob: await fixMp4(new Blob(chunks, { type })), type, ext: type === 'video/mp4' ? 'mp4' : 'webm', skipped: 0, silent: sound.silent };
 }
