@@ -9,7 +9,6 @@ import { header } from '../components/header.js';
 import { toast } from '../ui.js';
 import { nav } from '../nav.js';
 import { exportEncrypted, openPackage, applyPackage, sharable } from '../lib/transfer.js';
-import { reelOpen, reelName } from '../lib/extra.js';
 import { initUiState } from '../lib/uistate.js';
 import { esc, fmtBytes, download, sleep, $ } from '../utils.js';
 
@@ -57,7 +56,7 @@ export default {
         ${files.length ? files.map((f) => `<label class="optrow"><input type="checkbox" name="xf" value="${f.id}" ${f.type.startsWith('video/') ? '' : 'checked'}><span class="grow">${esc(f.name)}</span><span class="tiny muted num">${fmtBytes(f.size)}</span></label>`).join('') : '<div class="tiny muted" style="padding:6px 0">보관함·기록에 올린 PDF·사진이 여기에 나타나요.</div>'}
         <div class="stack" style="gap:8px;margin-top:12px">
           <label class="check"><input type="checkbox" id="xsens"><span>민감 항목도 포함 <span class="muted">(여권 정보 등, 기본은 제외)</span></span></label>
-          ${reelOpen() ? `<label class="check"><input type="checkbox" id="xmine"><span>${esc(reelName())} 구성도 포함 <span class="muted">(내 폰으로 옮길 때만 켜세요)</span></span></label>` : ''}
+          ${store.setting('reel') ? `<label class="check"><input type="checkbox" id="xmine"><span>미션 목록 포함 <span class="muted">(내 폰으로 옮길 때만 켜세요)</span></span></label>` : ''}
           <label class="check"><input type="checkbox" id="xsplit"><span>테이블마다 따로 파일로 저장</span></label></div>
         <div class="grid2" style="margin-top:12px"><div class="field"><label class="lbl" for="xpw">비밀번호 (6자 이상)</label><input class="inp" id="xpw" type="password" autocomplete="new-password"></div>
           <div class="field"><label class="lbl" for="xpw2">비밀번호 확인</label><input class="inp" id="xpw2" type="password" autocomplete="new-password"></div></div>
