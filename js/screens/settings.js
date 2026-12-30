@@ -11,6 +11,7 @@ import { nav } from '../nav.js';
 import { extraMode, setExtraMode, filmOn, setFilmOn, reelName, reelOpen, setReelOn } from '../lib/extra.js';
 import { segment } from '../components/segment.js';
 import { menuList, DEFAULT_TABS, barTabs, setBarTabs, menuItem, extraItem } from '../lib/tabs.js';
+import { BUILD } from '../version.js';
 
 // 관리자 로그인: '데이터 초기화' 카드(버튼 말고)를 길게 누르면 창이 떠요. 창을 닫으면 다시 잠겨요.
 // (앱 코드에 적힌 비밀번호라서, 실수로 누르는 것을 막는 정도예요)
@@ -69,6 +70,9 @@ async function openReset() {
   });
 }
 
+// 배포한 앱은 1.0.년월일.시분 (예: 1.0.261230.1643), 내 PC 에서 바로 연 것은 '내 PC'
+const versionText = () => (/^\d{8}-\d{4}/.test(BUILD) ? `버전 1.0.${BUILD.slice(2, 8)}.${BUILD.slice(9, 13)}` : '버전 1.0 · 내 PC');
+
 const slot = (no, icon, body) => `<div class="row" style="gap:10px"><span class="num small" style="width:30px;flex:none">${no}번</span><span class="ibox gray">${ic(icon)}</span><div class="grow">${body}</div></div>`;
 
 export default {
@@ -88,7 +92,8 @@ export default {
         <div class="row sp"><span class="small">${keyState}</span><button class="btn sm ${hasKey ? 'line' : ''}" data-action="gkey">${hasKey ? '키 바꾸기' : '키 넣기'}</button></div></section>
       <section class="card"><b>지도 링크</b><div class="tiny muted">지도 화면 제목 옆 링크 아이콘이 여는 주소예요. (구글 지도에서 공유한 링크)</div>
         <form data-form="maplink" class="row" style="gap:8px;margin-top:8px"><input class="inp grow" name="url" type="url" value="${esc(store.trip()?.mapLink || '')}" placeholder="https://maps.app.goo.gl/…" aria-label="지도 링크"><button class="btn sm" type="submit">저장</button></form></section>
-      <section class="card" id="reset-card"><div class="row sp"><div><b>데이터 초기화</b><div class="tiny muted">이 기기의 데이터를 모두 지워요</div></div><button class="btn sm danger" data-action="reset">초기화</button></div></section></div>`;
+      <section class="card" id="reset-card"><div class="row sp"><div><b>데이터 초기화</b><div class="tiny muted">이 기기의 데이터를 모두 지워요</div></div><button class="btn sm danger" data-action="reset">초기화</button></div></section>
+      <div class="tiny muted num" style="text-align:center">${versionText()}</div></div>`;
   },
 
   changes: {
