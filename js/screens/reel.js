@@ -121,7 +121,7 @@ async function openScene(id) {
         ${q.m && !q.from ? `<button class="btn sm danger" style="align-self:flex-start" data-action="drop" data-id="${q.id}">${ic('trash', 'sm')}빼기</button>` : ''}</div>`;
     }));
     return `${shots.join('')}
-      ${s.shots.some((q) => q.many) ? `<div class="card flat small">사진 미션과 기념 미션에 넣은 사진 ${missionPhotos(have).length}장이 저절로 들어가요.</div>` : ''}
+      ${s.shots.some((q) => q.many) ? `<div class="card flat small">미션에 올린 사진 ${missionPhotos(have).length}장이 저절로 들어가요.</div>` : ''}
       ${(s.fields || []).map(([k, label, many]) => `<div class="field"><label class="lbl" for="rf-${k}">${esc(label)}</label>${many ? `<textarea class="inp" id="rf-${k}" rows="2" style="min-height:0" data-change="text" data-k="${k}">${esc(s[k] || '')}</textarea>` : `<input class="inp" id="rf-${k}" value="${esc(s[k] || '')}" autocomplete="off" data-change="text" data-k="${k}">`}</div>`).join('')}
       ${s.game && !s.text && store.setting('extraGame')?.word ? `<div class="tiny muted">비워 두면 게임에 적은 “${esc(store.setting('extraGame').word)}”이 들어가요.</div>` : ''}
       ${!s.shots.length && !s.fields ? '<div class="small muted">고칠 것이 없는 장면이에요.</div>' : ''}`;
@@ -174,7 +174,7 @@ export default {
       <section class="card stack" style="gap:10px"><div class="row sp"><b>${long(end)}</b><span class="tiny muted">미션 영상 ${n.from[0]}/${n.from[1]} · 직접 넣는 것 ${n.own[0]}/${n.own[1]} · 사진 ${missionPhotos(have).length}장</span></div>
         <div class="row sp"><div class="grow"><b class="small">노래</b><div class="tiny muted">${song ? esc(song.name) : '고르지 않으면 영상의 원래 소리만 나와요'}</div></div><label class="btn sm line" style="cursor:pointer">${ic('note', 'sm')}${song ? '바꾸기' : '노래 고르기'}<input type="file" accept="audio/*,.mp3,.m4a,.wav" hidden data-change="song"></label></div>
         <button class="btn block" data-action="show">${ic('play', 'sm')}${esc(r.show)}</button><button class="btn line block" data-action="make">${ic('film', 'sm')}파일로 만들기</button></section>
-      <section class="card"><b>내가 직접 넣을 것</b><div class="tiny muted" style="margin:2px 0 8px">미션 화면에는 나오지 않아요. 나머지는 미션에 넣은 영상이 저절로 들어와요.</div><div class="mshots" style="padding:0">${tiles.join('')}</div></section>
+      <section class="card"><b>내가 직접 넣을 것</b><div class="tiny muted" style="margin:2px 0 8px">여기서 넣어도 되고 미션에서 넣어도 돼요. 나머지는 미션에 올린 것이 저절로 들어와요.</div><div class="mshots" style="padding:0">${tiles.join('')}</div></section>
       ${acts.map((a) => `<section class="card"><b class="small">${esc(a.name)}</b><div class="mlist">${a.scenes.map((s) => `<button class="row rrow" data-action="scene" data-id="${s.id}"><span class="num tiny muted">${s.no}</span><span class="grow"><span class="small">${esc(r.kinds[s.type])}</span><span class="tiny muted">${esc(s.shots.map((q) => q.v || q.p).join(', ') || (s.title || '').replace(/\n/g, ' ') || '저절로 나와요')}${mode === 'real' && !used.has(s.id) ? ' · 비어 있어서 빠져요' : ''}</span></span>${state(s)}</button>`).join('')}</div></section>`).join('')}
     </div>`;
   },

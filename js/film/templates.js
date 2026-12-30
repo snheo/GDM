@@ -49,6 +49,7 @@ export const DRAW = {
     if (k < 0.995) plane(g, x, y, Math.atan2(y2 - y3, x2 - x3), 1.4, '#fff'); else heart(g, x, y - 10, 26 + 4 * Math.sin(t * 5), c.accent);
     alpha(g, prog(t, 1.0, 0.8), () => text(g, s.title, CX, 292, 118, { bold: true, spacing: 8 }));
     alpha(g, prog(t, 1.9, 0.8), () => text(g, s.text, CX, 402, 36, { font: MONO }));
+    alpha(g, prog(t, 2.4, 0.8), () => text(g, s.brand, CX, 660, 30, { bold: true, color: c.ink, spacing: 5 })); // 만든 곳 이름은 데이터에 있어요
   },
 
   boarding(g, t, s, c) {
@@ -312,6 +313,7 @@ export const DRAW = {
     const [x, y0] = hero(g, s.p[0], 1.08 - 0.06 * (t / d)), y = x < CX ? 300 : 470;
     alpha(g, prog(t, 1.2, 1.2), () => fill(g, x < CX ? 'rgba(45,25,50,.18)' : vgrad(g, [[0, 'rgba(45,25,50,.05)'], [0.45, 'rgba(45,25,50,.2)'], [0.75, 'rgba(45,25,50,.75)'], [1, 'rgba(45,25,50,.85)']])));
     alpha(g, prog(t, 1.5, 1), () => { shadow(g, 16, 2, 0.6); text(g, s.title, x, y, 62, { bold: true, max: 560, gap: 1.5 }); });
+    alpha(g, prog(t, 2.8, 0.8), () => { shadow(g, 12, 2, 0.6); text(g, s.brand, x, y - 128, 28, { bold: true, spacing: 5 }); });
     alpha(g, prog(t, 2.4, 0.8), () => { heart(g, x, y + 125, 23 + 3 * Math.sin(t * 5), c.accent); text(g, s.text, x, y + 182, 30, { font: MONO, max: 560 }); });
     alpha(g, prog(t, d - 1.3, 1.2), () => fill(g, '#000'));
   },

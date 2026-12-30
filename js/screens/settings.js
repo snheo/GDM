@@ -1,4 +1,4 @@
-// 설정: 하단 메뉴바의 앞 4칸을 고르고 순서를 정해요(마지막 칸 더보기는 고정). 구글 지도 키·지도 링크, 데이터 초기화도 여기서 해요.
+// 설정: 여행 계획 입력·데이터 관리로 가기, 하단 메뉴바의 앞 4칸을 고르고 순서를 정해요(마지막 칸 더보기는 고정). 구글 지도 키·지도 링크, 데이터 초기화도 여기서 해요.
 import { ic } from '../icons.js';
 import { header } from '../components/header.js';
 import { store } from '../store.js';
@@ -77,7 +77,9 @@ export default {
   async render() {
     const tabs = barTabs(), hasKey = !!mapsKey();
     const keyState = !hasKey ? '아직 키가 없어요' : mapsProblem() === 'key' ? '구글이 키를 받아 주지 않았어요' : '키가 저장돼 있어요';
-    return `${header('설정')}<div class="stack">
+    const links = ['plan', 'sync'].map(menuItem).map(([id, title, icon, desc]) =>
+      `<button class="card row" data-go="${id}"><span class="ibox">${ic(icon)}</span><div class="grow"><b>${title}</b><div class="tiny muted">${desc}</div></div>${ic('chev')}</button>`).join('');
+    return `${header('설정')}<div class="stack">${links}
       <section class="card stack" style="gap:10px"><div><b>하단 메뉴바</b>${extraItem() ? `<div class="small">지금 4번 칸에는 ${esc(extraItem()[1])} 메뉴가 보여요.</div>` : ''}<div class="tiny muted">왼쪽부터 순서대로예요. 이미 쓰는 메뉴를 고르면 두 칸이 서로 바뀌어요.</div></div>
         ${tabs.map((id, i) => slot(i + 1, menuItem(id)[2], `<select class="inp" data-change="slot" data-i="${i}" aria-label="${i + 1}번 칸">${menuList().map(([v, label]) => `<option value="${v}" ${v === id ? 'selected' : ''}>${label}</option>`).join('')}</select>`)).join('')}
         ${slot(tabs.length + 1, 'grid', '<span class="small">더보기 <span class="muted">(고정)</span></span>')}

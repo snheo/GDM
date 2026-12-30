@@ -27,14 +27,14 @@ const resLabel = (k) => RES.find((r) => r.key === k)?.label || '';
 // 가게를 아직 안 정한 칸에는 추천을 볼 수 있는 버튼을 달아요
 const undecided = (p) => p.kind === 'food' && p.res === 'check' && /안 정함|당일 결정/.test(p.memo || '');
 
-function summary(info) {
+async function summary(info) {
   const w = weatherOf(info), look = w && weatherLook(w.code);
   return `<section class="card dayhead">
     <button class="dayline" data-action="weather" aria-label="날씨 보기">
       <span class="grow">Day ${info.n} · ${esc(info.city)} · ${md(info.date)}(${dow(info.date)})</span>
       ${w ? `<span class="wx" title="${look[1]}">${ic(look[0])}<span class="num">${w.lo}° / ${w.hi}°</span></span>` : ''}${ic('chev', 'sm')}</button>
     <b class="daytitle">${esc(info.title)}</b>
-    ${missionBlock(info)}
+    ${await missionBlock(info)}
   </section>`;
 }
 
@@ -50,7 +50,7 @@ export default {
 
     return `${header('일정 타임라인', { right: toSummary + region.select })}<div class="stack" style="padding-bottom:64px">
       ${region.chips}
-      ${summary(info)}
+      ${await summary(info)}
 
       ${list.length ? `<ul class="tl" id="tl">${list.map((p) => {
         const s = statusOf(p, nowId);

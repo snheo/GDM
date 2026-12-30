@@ -104,3 +104,9 @@ textarea.inp{resize:vertical;min-height:84px}
 .splash .bg{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);max-width:none;object-fit:cover;filter:blur(28px) brightness(.6)}
 .splash .pic{position:relative;flex:none;max-width:100%;max-height:100%;transform:scale(.97);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)}
 .splash.on .pic{transform:none}
+.sbrand{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:12px;color:#fff8ec;font-family:var(--f-disp);white-space:nowrap;text-shadow:0 1px 6px rgba(20,14,30,.6);opacity:0;transition:opacity .5s .15s}
+.splash.on .sbrand{opacity:1}
+.sbrand svg{height:34px;fill:currentColor;filter:drop-shadow(0 1px 5px rgba(20,14,30,.5))}
+.sbrand span{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.sbrand b{font-weight:400;font-size:22px;letter-spacing:.04em}
+.sbrand small{font-size:13px;letter-spacing:.14em;opacity:.85}

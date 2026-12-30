@@ -16,18 +16,25 @@ export const fileIds = async () => new Set(await db.keys('files'));
 const TALK = new Set(['line', 'pair', 'cameo', 'voice']);
 const MAX = 20; // 말하는 영상 하나는 20초까지
 
-// 자리에 들어갈 파일: 미션에서 찍은 것, 또는 내가 직접 넣은 것
+// 여행 영상의 한 칸('장면#번호')에 올린 파일
+const filmPick = (key) => { const [id, n] = key.split('#'); return store.setting(`film:${id}`)?.p?.[n]; };
+
+// 자리에 들어갈 파일: 내가 직접 넣은 것 → 함께 쓰는 여행 영상 칸 → 미션에서 찍은 것 순서로 찾아요
 function sourceOf(q, have) {
-  let x = null;
-  if (q.from) { const [mid, n] = q.from.split('#'); x = mediaOf(mid).find((i) => i.n === Number(n)); } else x = ownOf(q.id);
-  if (!x?.f || !have.has(x.f) || !!x.v !== !!q.v) return null;
+  const fits = (v) => v?.f && have.has(v.f) && !!v.v === !!q.v;
+  let x = ownOf(q.id);
+  if (!fits(x) && q.film) x = filmPick(q.film);
+  if (!fits(x) && q.from) { const [mid, n] = q.from.split('#'); x = mediaOf(mid).find((i) => i.n === Number(n)); }
+  if (!fits(x)) return null;
   const c = cutOf(q.id), cut = c.f === x.f ? c : {}; // 파일을 바꾸면 예전에 고른 구간은 버려요
   return { f: x.f, v: x.v, d: x.d || 0, s: cut.s || 0, len: cut.len || 0 };
 }
 
-// 사진 미션·기념 미션에 올린 사진 (많으면 고르게 35장)
+// 사진·기념 미션과 촬영 목록에 올린 사진 (많으면 고르게 35장)
 export function missionPhotos(have) {
-  const all = (store.trip()?.days || []).flatMap(missionsOf).filter((m) => m.type !== 'video').flatMap((m) => mediaOf(m.mid)).filter((x) => !x.v && have.has(x.f)).map((x) => x.f);
+  const quests = (store.trip()?.days || []).flatMap(missionsOf).filter((m) => m.type !== 'video').flatMap((m) => mediaOf(m.mid));
+  const shot = (reel()?.shots || []).filter((s) => s.film && !s.video).map((s) => filmPick(s.film)).filter(Boolean);
+  const all = [...new Set([...quests, ...shot].filter((x) => !x.v && have.has(x.f)).map((x) => x.f))];
   return all.length <= 35 ? all : Array.from({ length: 35 }, (_, i) => all[Math.floor(i * all.length / 35)]);
 }
 

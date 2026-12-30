@@ -132,9 +132,6 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .msq i{width:13px;height:13px;border-radius:4px;border:2px solid var(--line)}
 .msq i.on{background:var(--ok);border-color:var(--ok)}
 .mlist{margin-top:2px}
-.mlist .ck[aria-checked="true"] .box{background:var(--ok);border-color:var(--ok);color:var(--surface)}
-.mtype{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink2)}
-.mtype .ic{width:12px;height:12px}
 .itside{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 .maplink{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--brand)}
 .maplink:hover{background:var(--surface2)}
@@ -278,10 +275,6 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 /* 설정의 데이터 초기화 카드: 길게 눌러도 글자가 선택되지 않게 */
 #reset-card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* 미션에 넣은 사진·동영상 */
-.mrow{border-bottom:1px solid var(--line);padding-bottom:10px}
-.mrow:last-child{border-bottom:0}
-.mrow .ck{border-bottom:0;padding-bottom:6px}
-.mtype.video{color:var(--accent);font-weight:700}
 .mshots{display:flex;flex-wrap:wrap;gap:6px;padding-left:32px}
 .mshot{position:relative;width:84px;height:58px;border-radius:10px;overflow:hidden;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:1.2;text-align:center;color:var(--ink2);padding:0 4px}
 .mshot.add{border:1px dashed var(--ink2);cursor:pointer}
@@ -301,3 +294,10 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .cine .cmenu{display:flex;gap:10px;padding:16px;border-radius:16px;background:rgba(0,0,0,.7);white-space:nowrap}
 .cine .cmenu[hidden]{display:none}
 .cine .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+
+/* 촬영 목록: 왼쪽 칸에 올리고 오른쪽에 찍는 방법 */
+.srow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{margin-top:8px}
+.srow .mshot{flex:none}
+.srow.done b{color:var(--ok)}
+.srow b .ic{vertical-align:-3px;margin-right:4px}

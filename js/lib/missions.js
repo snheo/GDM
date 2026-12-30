@@ -1,4 +1,4 @@
-// 날짜별 미션. 일정 데이터의 day.quests(영상·사진·기념)를 쓰고, 미션 화면에서 직접 추가한 것(day.missions)을 더해요.
+// 날짜별 미션 데이터(day.quests: 영상·사진·기념). 미션에 올린 영상·사진이 여기에 저장돼요.
 // quests 가 없는 예전 데이터는 "오늘의 사진"·"기념" 글을 ' · ' 로 나눠 하나씩 미션으로 만들어요.
 // 했는지는 day.missionDone 에, 올린 사진·동영상은 설정 'quest:미션이름' 에 저장해요.
 import { store } from '../store.js';
@@ -6,7 +6,6 @@ import { db } from '../db.js';
 import { shrinkImage, VIDEO_MAX } from './image.js';
 import { uid } from '../utils.js';
 
-export const MISSION_TYPES = { video: ['film', '영상'], photo: ['camera', '사진'], celebrate: ['heart', '기념'], extra: ['flag', '미션'] };
 const split = (text) => String(text || '').split(' · ').map((x) => x.trim()).filter(Boolean);
 
 export function missionsOf(day) {
@@ -33,19 +32,10 @@ async function change(dayNo, fn) {
 }
 
 export const toggleMission = (dayNo, key) => change(dayNo, (day) => { day.missionDone[key] = !day.missionDone[key]; });
-export const addMission = (dayNo, text) => change(dayNo, (day) => { if (!(day.missions || []).includes(text)) day.missions = [...(day.missions || []), text]; });
-export async function removeMission(dayNo, text) {
-  const key = 'extra:' + text, mid = `${dayNo}:${key}`;
-  for (const m of mediaOf(mid)) await db.delete('files', m.f);
-  if (mediaOf(mid).length) await store.remove('settings', QUEST + mid);
-  await change(dayNo, (day) => { day.missions = (day.missions || []).filter((x) => x !== text); delete day.missionDone[key]; });
-}
-
 // ───── 미션에 올린 사진·동영상 ─────
 // { f: 파일 id, v: 동영상인지, d: 동영상 길이(초), n: 몇 번째 자리인지 }
 export const QUEST = 'quest:';
 export const mediaOf = (mid) => store.setting(QUEST + mid)?.items || [];
-export const slotsOf = (m) => (m.type === 'video' ? m.parts || [''] : null); // 영상 미션은 자리가 정해져 있고, 나머지는 여러 장 올릴 수 있어요
 
 // 동영상 길이(초). 알 수 없으면 0
 export function videoLength(blob) {

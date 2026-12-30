@@ -7,6 +7,11 @@ import { extraOpen } from '../lib/extra.js';
 import { tripRegions, regionIndex } from '../lib/regions.js';
 
 const SHOW_MS = 1500;
+// 시작 화면 아래의 브랜드 표시: 곰 · 이름 · 토끼 (그림자 모양)
+const mark = (body) => `<svg viewBox="-16 -25 32 42" aria-hidden="true">${body}</svg>`;
+const BEAR = mark('<circle cx="-10" cy="-2" r="5.5"/><circle cx="10" cy="-2" r="5.5"/><ellipse cx="0" cy="5" rx="15" ry="12"/>');
+const BUNNY = mark('<ellipse cx="-5" cy="-12" rx="4" ry="12" transform="rotate(-7 -5 -12)"/><ellipse cx="5" cy="-12" rx="4" ry="12" transform="rotate(7 5 -12)"/><ellipse cx="0" cy="5" rx="14" ry="11"/>');
+const BRAND = `<div class="sbrand">${BEAR}<span><b>Gil-DongMu</b><small>by SNeJ</small></span>${BUNNY}</div>`;
 // 그날 제목에 이 말이 있으면 그 그림
 const BY_TITLE = [['오로라', 'aurora'], ['디즈니', 'park'], ['조슈아', 'joshua'], ['영화', 'dance'], ['라라랜드', 'dance'], ['농구', 'basketball']];
 // 그 밖의 날은 지역 순서로: 두 번째 지역 / 세 번째 지역만 어울리는 그림이 있어요
@@ -63,7 +68,7 @@ export function showSplash() {
   const src = `img/splash/${dayImage()}.jpg`;
   const el = document.createElement('div');
   el.className = 'splash';
-  el.innerHTML = `<img class="bg" src="${src}" alt=""><img class="pic" src="${src}" alt="">`;
+  el.innerHTML = `<img class="bg" src="${src}" alt=""><img class="pic" src="${src}" alt="">${BRAND}`;
 
   const close = () => {
     clearTimeout(timer);

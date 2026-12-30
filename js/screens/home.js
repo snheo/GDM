@@ -7,7 +7,6 @@ import { navButtons } from '../lib/links.js';
 import { esc, md, dow } from '../utils.js';
 import { nav } from '../nav.js';
 import { missionBlock, missionActions } from '../components/missionBlock.js';
-import { missionsOf } from '../lib/missions.js';
 import { dayImage, showPicture } from '../components/splash.js';
 import { toast, ui } from '../ui.js';
 
@@ -47,10 +46,11 @@ function before(trip) {
 }
 
 // ---- 여행 중 ----
-function during(trip, phase) {
+async function during(trip, phase) {
   const info = trip.days.find((d) => d.n === phase.dayNo);
   if (!info) return `<section class="card"><b>오늘은 일정이 없는 날이에요</b></section>`;
   const todo = dayPlans(info.n).filter((p) => !p.done), cur = todo[0], next = todo.slice(1, 3);
+  const mission = await missionBlock(info);
   return `
     <section class="card">
       <div class="tiny muted" style="margin-bottom:6px">Day ${info.n} · ${esc(info.city)} · ${esc(info.title)}</div>
@@ -61,7 +61,7 @@ function during(trip, phase) {
         ${next.length ? `<hr class="dash"><div class="tiny muted" style="margin-bottom:2px">이어서</div>${next.map((n) => `<div class="nextrow"><span class="ibox gray" style="width:30px;height:30px;border-radius:10px">${ic(KIND_ICON[n.kind] || 'pin', 'sm')}</span><div class="grow"><b class="small">${esc(n.name)}</b><div class="tiny muted">${esc(n.time || n.memo || '')}</div></div></div>`).join('')}` : ''}`
       : `<div class="row"><span class="ibox">${ic('tick')}</span><div><b>오늘 일정을 모두 마쳤어요</b><div class="small muted">내일 계획을 살펴볼까요?</div></div></div>`}
     </section>
-    ${missionsOf(info).length ? `<section class="card">${missionBlock(info)}</section>` : ''}
+    ${mission ? `<section class="card">${mission}</section>` : ''}
     ${info.note ? `<div class="card flat small">${esc(info.note)}</div>` : ''}`;
 }
 
@@ -78,7 +78,7 @@ export default {
     return `<div class="stack">
       <div class="row sp"><div><div class="tiny muted">${md(now.date)}(${dow(now.date)})</div><div class="small">${phase.state === 'before' ? '출발 준비 중' : phase.state === 'during' ? '여행 중' : '여행 끝'}</div></div><div class="row" style="gap:8px">${trip.mapLink ? `<a class="hbtn" href="${esc(trip.mapLink)}" target="_blank" rel="noopener" aria-label="구글 지도 링크 열기" title="구글 지도 링크 열기">${ic('link')}</a>` : ''}<span class="pill brand">${ic('wifioff', 'sm')}오프라인 사용 가능</span></div></div>
       ${hero(trip, phase, plans)}
-      ${phase.state === 'before' ? before(trip) : phase.state === 'during' ? during(trip, phase) : after()}
+      ${phase.state === 'before' ? before(trip) : phase.state === 'during' ? await during(trip, phase) : after()}
       ${tiles()}
       <button class="card flat" data-go="sync"><div class="row"><span class="ibox gray">${ic('sync')}</span>
         <div class="grow"><b>데이터 내보내기 · 가져오기</b><div class="tiny muted">${store.setting('lastExport') ? '마지막 내보내기 ' + esc(store.setting('lastExport')) : '아직 내보낸 적이 없어요'} · 암호화 파일로 함께 쓰기</div></div>${ic('chev')}</div></button>

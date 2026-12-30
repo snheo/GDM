@@ -12,7 +12,7 @@ export const MENU_ITEMS = [
   ['recs', '추천', 'star', '맛집·카페·쇼핑·관광지'],
   ['expense', '지출 기록', 'wallet', '가계부와 당일 환율'],
   ['vault', '보관함', 'folder', '예약·서류 보관'],
-  ['mission', '미션', 'flag', '날짜별 미션과 달성 현황'],
+  ['mission', '미션', 'flag', '날짜별로 찍을 사진·동영상'],
   ['plan', '여행 계획 입력', 'plus', '쉽게 일정 만들기'],
   ['transport', '교통', 'train', '비행기·기차 시간, 경로 추천'],
   ['stay', '숙소', 'bed', '체크인·아웃, 위치, 정보'],
