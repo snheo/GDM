@@ -5,7 +5,7 @@ import { menuList, shownTabs, extraItem } from '../lib/tabs.js';
 import { reelName, reelOpen } from '../lib/extra.js';
 
 // 메뉴가 나오는 순서. 여기에 없는 것(하단 메뉴바에서 뺀 홈·일정 등)은 맨 위에 와요
-const ORDER = ['summary', 'mission', 'map', 'recs', 'vault', 'transport', 'stay', 'weather', 'checklist', 'extra', 'film', 'reel', 'settings'];
+const ORDER = ['summary', 'mission', 'outfit', 'map', 'recs', 'vault', 'transport', 'stay', 'weather', 'checklist', 'extra', 'film', 'reel', 'settings'];
 const IN_SETTINGS = ['plan', 'sync']; // 설정 화면 안에 있어요
 
 export default {

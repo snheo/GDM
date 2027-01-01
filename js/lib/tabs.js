@@ -13,6 +13,7 @@ export const MENU_ITEMS = [
   ['expense', '지출 기록', 'wallet', '가계부와 당일 환율'],
   ['vault', '보관함', 'folder', '예약·서류 보관'],
   ['mission', '미션', 'flag', '날짜별로 찍을 사진·동영상'],
+  ['outfit', '코디', 'shirt', '날짜별로 입을 옷 사진'],
   ['plan', '여행 계획 입력', 'plus', '쉽게 일정 만들기'],
   ['transport', '교통', 'train', '비행기·기차 시간, 경로 추천'],
   ['stay', '숙소', 'bed', '체크인·아웃, 위치, 정보'],

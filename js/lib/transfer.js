@@ -11,7 +11,7 @@ import { stamp } from '../utils.js';
 
 const FILE_EXT = 'gildongmu';
 const PRIVATE_ROW = /^reel(:|$)/, PRIVATE_FILE = /^rl-/; // 나만 보는 내용: 내보낼 때 빼요
-const OWN_FILE = /^(quest|reel):/; // 이 기기에 있는 사진·동영상을 가리키는 설정
+const OWN_FILE = /^(quest|reel|outfit):/; // 이 기기에 있는 사진·동영상을 가리키는 설정
 
 // 내보낼 수 있는 첨부 파일 목록
 export const sharable = (files) => files.filter((f) => !PRIVATE_FILE.test(f.id));
